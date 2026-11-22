@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="CZH - 卸载管理器、博客与下载中心。永久免费，无广告。">
 <title>CZH · 博客与下载</title>
+<script>
+/* 根路径自动进入博客；透传 sharecode 等查询参数（WorkBuddy 应用鉴权必需）。
+   静态链接保留在下方作为 JS 被禁用/跳转失败时的兜底。 */
+(function () {
+  try {
+    var p = location.pathname;
+    if (p !== '/' && p !== '/index.html') return;
+    location.replace('/blog/' + (location.search || ''));
+  } catch (e) {}
+})();
+</script>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%;margin:0}
@@ -81,9 +92,12 @@
     </a>
 
     <div class="foot">
-      永久免费 · 无广告 · 不收集任何数据<br>
+      <span id="cloud-stats" style="color:#7dd3fc"></span><br>
+      永久免费 · 无广告 · 不收集个人信息（仅匿名计数）<br>
       <a href="https://cai-zhi-huang.github.io/blog/">GitHub 镜像（可选）</a>
     </div>
   </div>
+  <script src="/cloud-config.js"></script>
+  <script src="/cloud-stats.js"></script>
 </body>
 </html>
