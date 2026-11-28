@@ -2,102 +2,127 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="description" content="CZH - 卸载管理器、博客与下载中心。永久免费，无广告。">
-<title>CZH · 博客与下载</title>
-<script>
-/* 根路径自动进入博客；透传 sharecode 等查询参数（WorkBuddy 应用鉴权必需）。
-   静态链接保留在下方作为 JS 被禁用/跳转失败时的兜底。 */
-(function () {
-  try {
-    var p = location.pathname;
-    if (p !== '/' && p !== '/index.html') return;
-    location.replace('/blog/' + (location.search || ''));
-  } catch (e) {}
-})();
-</script>
+<title>CZH · 上划进入</title>
 <style>
-  *{box-sizing:border-box}
-  html,body{height:100%;margin:0}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   body{
-    background:linear-gradient(160deg,#0f1115 0%,#161923 55%,#1b1524 100%);
-    color:#e8eaf0;
-    font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
-    display:flex;align-items:center;justify-content:center;padding:24px;
-  }
-  .card{
-    width:100%;max-width:560px;background:rgba(255,255,255,.05);
-    border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:38px 34px;
-    box-shadow:0 20px 60px rgba(0,0,0,.45);
-  }
-  .logo{
-    width:52px;height:52px;border-radius:14px;margin-bottom:18px;
-    background:linear-gradient(135deg,#3b82f6,#8b5cf6);
+    background:radial-gradient(120% 90% at 50% 18%,#232842 0%,#141726 48%,#0b0d15 100%);
+    color:#e8eaf0;font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
     display:flex;align-items:center;justify-content:center;
-    font-size:24px;font-weight:700;color:#fff;
+    position:relative;height:100dvh;user-select:none;-webkit-user-select:none;
+    touch-action:none;
   }
-  h1{margin:0 0 6px;font-size:25px;letter-spacing:.5px}
-  .sub{margin:0 0 26px;color:#98a2b3;font-size:13.5px;line-height:1.7}
-  a.cardlink{
-    display:block;text-decoration:none;color:inherit;margin-bottom:12px;
-    border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:16px 18px;
-    background:rgba(255,255,255,.035);transition:.18s;
+  body::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(60% 40% at 50% 120%,rgba(96,165,250,.16),transparent 70%);
   }
-  a.cardlink:hover{
-    background:rgba(96,165,250,.14);border-color:rgba(96,165,250,.5);
-    transform:translateY(-1px);
+  .wrap{position:relative;text-align:center;width:100%;padding:0 24px;
+    animation:fade .7s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  .logo{
+    width:92px;height:92px;border-radius:24px;margin:0 auto 26px;
+    background:linear-gradient(135deg,#3b82f6,#8b5cf6 60%,#ec4899);
+    display:flex;align-items:center;justify-content:center;
+    font-size:46px;font-weight:800;color:#fff;
+    box-shadow:0 16px 44px rgba(99,102,241,.45),inset 0 1px 0 rgba(255,255,255,.35);
+    animation:float 3.6s ease-in-out infinite;
   }
-  .t{font-size:16px;font-weight:600;margin-bottom:5px;color:#f3f5f9}
-  .d{font-size:12.5px;color:#98a2b3;line-height:1.65}
-  .foot{margin-top:24px;font-size:12px;color:#6b7484;text-align:center;line-height:1.7}
-  .foot a{color:#7d8797}
-  .tag{
-    display:inline-block;font-size:11px;padding:2px 8px;border-radius:6px;
-    margin-left:8px;vertical-align:middle;font-weight:600;letter-spacing:.3px;
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+  h1{font-size:34px;letter-spacing:2px;font-weight:750;margin-bottom:10px}
+  .sub{color:#98a2b3;font-size:14px;line-height:1.8;margin:0 auto;max-width:340px}
+  .sub b{color:#c7d2fe;font-weight:600}
+
+  .hint{
+    position:absolute;left:0;right:0;bottom:calc(34px + env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;align-items:center;gap:10px;
+    color:#8b93a7;font-size:13px;letter-spacing:1px;
   }
-  .tag.view{background:rgba(52,211,153,.14);color:#34d399;border:1px solid rgba(52,211,153,.3)}
-  .tag.dl{background:rgba(96,165,250,.14);color:#60a5fa;border:1px solid rgba(96,165,250,.3)}
-  .note{
-    margin:0 0 20px;padding:12px 14px;border-radius:11px;font-size:12.5px;line-height:1.7;
-    background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.22);color:#d4b06a;
+  .chev{
+    width:26px;height:26px;border-right:2px solid #93a3d0;border-bottom:2px solid #93a3d0;
+    transform:rotate(45deg);animation:bob 1.7s ease-in-out infinite;
   }
-  .note b{color:#f0c674}
-  @media(max-width:520px){.card{padding:28px 22px}h1{font-size:21px}}
+  @keyframes bob{0%,100%{transform:rotate(45deg) translate(0,0);opacity:.45}
+    50%{transform:rotate(45deg) translate(5px,5px);opacity:1}}
+
+  .bar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);
+    width:120px;height:3px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
+  .bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,#60a5fa,#a78bfa);
+    transition:width .12s ease-out}
+
+  body.leaving{opacity:0;transform:translateY(-24px);transition:opacity .3s ease,transform .3s ease}
+
+  @media(max-width:420px){h1{font-size:29px}.logo{width:80px;height:80px;font-size:40px}}
 </style>
 </head>
 <body>
-  <div class="card">
+  <div class="wrap">
     <div class="logo">C</div>
     <h1>CZH</h1>
-    <p class="sub">卸载管理器 · 博客 · 下载<br>一个完全免费的 Windows 卸载管理工具</p>
-
-    <div class="note">
-      <b>本站即完整镜像：</b>博客、下载与软件更新均已完整托管在 <b>czh.gz.cn</b>，
-      与 GitHub 内容逐字节一致。所有网页均在本站直接渲染，无需跳转。
-    </div>
-
-    <a class="cardlink" href="/blog/">
-      <div class="t">进入博客<span class="tag view">本站在线浏览</span></div>
-      <div class="d">开发记录、版本更新与折腾笔记</div>
-    </a>
-
-    <a class="cardlink" href="/downloads/">
-      <div class="t">下载中心<span class="tag dl">下载文件</span></div>
-      <div class="d">卸载管理器安装包、便携版、MC 模组与服务器客户端</div>
-    </a>
-
-    <a class="cardlink" href="/version.json">
-      <div class="t">版本信息<span class="tag dl">JSON</span></div>
-      <div class="d">当前最新版本号（软件自动检查更新用）</div>
-    </a>
-
-    <div class="foot">
-      <span id="cloud-stats" style="color:#7dd3fc"></span><br>
-      永久免费 · 无广告 · 不收集个人信息（仅匿名计数）<br>
-      <a href="https://cai-zhi-huang.github.io/blog/">GitHub 镜像（可选）</a>
-    </div>
+    <p class="sub">卸载管理器 · 博客 · 下载中心<br><b>永久免费 · 无广告</b></p>
   </div>
-  <script src="/cloud-config.js"></script>
-  <script src="/cloud-stats.js"></script>
+
+  <div class="hint">
+    <span>上划进入</span>
+    <div class="chev"></div>
+  </div>
+  <div class="bar"><i id="barFill"></i></div>
+
+  <script>
+  (function(){
+    'use strict';
+    var fill = document.getElementById('barFill');
+    var going = false;
+    var startY = null;
+    var THRESHOLD = 70;
+
+    function target(){ return '/blog/' + (location.search || ''); } // 透传 sharecode
+    function enter(){
+      if (going) return;
+      going = true;
+      if (fill) fill.style.width = '100%';
+      document.body.classList.add('leaving');
+      setTimeout(function(){ location.replace(target()); }, 280);
+    }
+    function progress(px){
+      if (!fill) return;
+      fill.style.width = Math.max(0, Math.min(100, (px / THRESHOLD) * 100)) + '%';
+    }
+
+    document.addEventListener('touchstart', function(e){
+      startY = e.touches[0].clientY;
+    }, {passive:true});
+    document.addEventListener('touchmove', function(e){
+      if (startY === null || going) return;
+      var dy = startY - e.touches[0].clientY; // 上划为正
+      if (dy > 0) e.preventDefault();
+      progress(dy);
+      if (dy >= THRESHOLD) enter();
+    }, {passive:false});
+    document.addEventListener('touchend', function(){
+      startY = null; if (!going) progress(0);
+    }, {passive:true});
+
+    var wheelLock = 0;
+    window.addEventListener('wheel', function(e){
+      if (going) return;
+      if (e.deltaY > 0){
+        progress(Math.min(e.deltaY * 2, THRESHOLD));
+        if (e.deltaY > 10 && Date.now() - wheelLock > 200){ wheelLock = Date.now(); enter(); }
+      }
+    }, {passive:true});
+
+    window.addEventListener('keydown', function(e){
+      if (['ArrowDown','ArrowUp','Enter',' ','PageDown'].indexOf(e.key) !== -1){
+        e.preventDefault(); enter();
+      }
+    });
+    document.body.addEventListener('click', enter);
+  })();
+  </script>
 </body>
 </html>

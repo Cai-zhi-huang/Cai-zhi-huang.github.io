@@ -59,7 +59,26 @@
       </div>
       <a class="dl" href="server.zip" download>下载</a>
     </div>
+    <p id="cloud-stats" class="sub" style="font-size:12.5px;color:#7dd3fc;margin-top:20px"></p>
     <a class="back" href="/blog/">← 返回博客首页</a>
   </div>
+  <script src="/cloud-config.js"></script>
+  <script src="/cloud-stats.js"></script>
+  <script>
+    (function () {
+      var names = {
+        'Uninstaller-Setup.exe': 'setup',
+        'uninstaller-portable.zip': 'portable',
+        'frostgrove-0.0.1.jar': 'frostgrove',
+        'server.zip': 'server'
+      };
+      document.querySelectorAll('a.dl').forEach(function (a) {
+        a.addEventListener('click', function () {
+          var f = (a.getAttribute('href') || '').split('/').pop().split('?')[0];
+          if (window.CZHStats) window.CZHStats.download(names[f] || f.slice(0, 40));
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
