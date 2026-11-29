@@ -9,119 +9,171 @@
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   body{
-    background:radial-gradient(120% 90% at 50% 18%,#232842 0%,#141726 48%,#0b0d15 100%);
-    color:#e8eaf0;font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
-    display:flex;align-items:center;justify-content:center;
+    background:#0b0d15;color:#e8eaf0;
+    font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
     position:relative;height:100dvh;user-select:none;-webkit-user-select:none;
     touch-action:none;
   }
-  body::before{
-    content:"";position:absolute;inset:0;pointer-events:none;
-    background:radial-gradient(60% 40% at 50% 120%,rgba(96,165,250,.16),transparent 70%);
-  }
-  .wrap{position:relative;text-align:center;width:100%;padding:0 24px;
-    animation:fade .7s ease both}
-  @keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
-  .logo{
-    width:92px;height:92px;border-radius:24px;margin:0 auto 26px;
-    background:linear-gradient(135deg,#3b82f6,#8b5cf6 60%,#ec4899);
-    display:flex;align-items:center;justify-content:center;
-    font-size:46px;font-weight:800;color:#fff;
-    box-shadow:0 16px 44px rgba(99,102,241,.45),inset 0 1px 0 rgba(255,255,255,.35);
-    animation:float 3.6s ease-in-out infinite;
-  }
-  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  /* 全屏背景图 */
+  .bg{position:absolute;inset:0;background-image:url('start-bg.jpg');
+    background-size:cover;background-position:center 42%;
+    transform:scale(1.06);transform-origin:center 42%;
+    will-change:transform,filter;
+    filter:brightness(.72) saturate(1.05);}
+  /* 常驻暗化层 */
+  .shade{position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(8,10,18,.28) 0%,rgba(8,10,18,.04) 45%,rgba(8,10,18,.5) 100%);}
 
-  h1{font-size:34px;letter-spacing:2px;font-weight:750;margin-bottom:10px}
-  .sub{color:#98a2b3;font-size:14px;line-height:1.8;margin:0 auto;max-width:340px}
-  .sub b{color:#c7d2fe;font-weight:600}
+  /* 上划渐变幕：从底部升起 */
+  .veil{position:absolute;inset:0;pointer-events:none;opacity:0;
+    background:linear-gradient(to top,
+      rgba(11,13,21,.96) 0%,rgba(11,13,21,.72) 26%,
+      rgba(59,130,246,.22) 58%,rgba(139,92,246,.10) 100%);}
+  /* 上划柔光 */
+  .glow{position:absolute;inset:0;pointer-events:none;opacity:0;
+    background:radial-gradient(90% 60% at 50% 108%,rgba(96,165,250,.42),transparent 72%);}
+
+  /* 古诗词 + 署名 */
+  .poem{position:absolute;left:0;right:0;top:39%;transform:translateY(-50%);
+    display:flex;flex-direction:column;align-items:center;
+    text-align:center;padding:0 24px;will-change:opacity,transform}
+  /* 与箭头 bob 同步的呼吸：3s ease-in-out，节奏更慢 */
+  @keyframes shimmer{0%,100%{opacity:.55}50%{opacity:1}}
+  /* 渐变在字上缓缓流过 */
+  @keyframes gradientFlow{0%{background-position:0% 50%}100%{background-position:100% 50%}}
+  .verse{font-family:"STXinwei","华文新魏","STFangsong","FangSong","仿宋",serif;
+    font-size:clamp(25px,6.8vw,36px);font-weight:100;letter-spacing:.24em;
+    text-indent:.24em;line-height:1.6;
+    background:linear-gradient(100deg,#f3d9a4,#a5d8ff,#f0abfc,#a7f3d0,#f3d9a4);
+    background-size:200% 100%;
+    -webkit-background-clip:text;background-clip:text;
+    color:transparent;-webkit-text-fill-color:transparent;
+    -webkit-font-smoothing:antialiased;
+    filter:drop-shadow(0 2px 12px rgba(0,0,0,.95));
+    animation:shimmer 3s ease-in-out infinite,gradientFlow 9s ease-in-out infinite}
+  .sign{margin-top:20px;font-size:13px;letter-spacing:.45em;text-indent:.45em;
+    font-family:"STXinwei","华文新魏","STFangsong","FangSong","仿宋",serif;
+    font-weight:100;-webkit-font-smoothing:antialiased;
+    background:linear-gradient(100deg,#f3d9a4,#a5d8ff,#f0abfc,#a7f3d0,#f3d9a4);
+    background-size:200% 100%;
+    -webkit-background-clip:text;background-clip:text;
+    color:transparent;-webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 2px 8px rgba(0,0,0,.9));
+    animation:shimmer 3s ease-in-out infinite,gradientFlow 9s ease-in-out infinite}
 
   .hint{
-    position:absolute;left:0;right:0;bottom:calc(34px + env(safe-area-inset-bottom));
+    position:absolute;left:0;right:0;bottom:calc(38px + env(safe-area-inset-bottom));
     display:flex;flex-direction:column;align-items:center;gap:10px;
-    color:#8b93a7;font-size:13px;letter-spacing:1px;
-  }
+    will-change:opacity}
   .chev{
-    width:26px;height:26px;border-right:2px solid #93a3d0;border-bottom:2px solid #93a3d0;
-    transform:rotate(45deg);animation:bob 1.7s ease-in-out infinite;
+    width:26px;height:26px;border-left:2px solid rgba(255,255,255,.9);
+    border-top:2px solid rgba(255,255,255,.9);
+    transform:rotate(45deg);animation:bob 3s ease-in-out infinite;
+    filter:drop-shadow(0 2px 6px rgba(0,0,0,.8));
   }
-  @keyframes bob{0%,100%{transform:rotate(45deg) translate(0,0);opacity:.45}
-    50%{transform:rotate(45deg) translate(5px,5px);opacity:1}}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(45deg);opacity:.45}
+    50%{transform:translateY(-6px) rotate(45deg);opacity:1}}
 
-  .bar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);
-    width:120px;height:3px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
-  .bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,#60a5fa,#a78bfa);
-    transition:width .12s ease-out}
+  .bar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);
+    width:132px;height:3px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
+  .bar > i{display:block;height:100%;width:0;border-radius:3px;
+    background:linear-gradient(90deg,#60a5fa,#a78bfa,#f472b6)}
 
-  body.leaving{opacity:0;transform:translateY(-24px);transition:opacity .3s ease,transform .3s ease}
-
-  @media(max-width:420px){h1{font-size:29px}.logo{width:80px;height:80px;font-size:40px}}
+  /* 进入时的整体柔和淡出 */
+  body.leaving .bg{transform:scale(1.18);filter:brightness(1.15) saturate(1.2);
+    transition:transform .55s cubic-bezier(.3,.7,.3,1),filter .55s ease}
+  body.leaving .veil{opacity:1;transition:opacity .5s ease}
+  body.leaving .glow{opacity:1;transition:opacity .5s ease}
+  body.leaving .hint{opacity:0;transition:opacity .38s ease}
+  body.leaving .poem{opacity:0;transform:translateY(calc(-50% - 24px));
+    transition:opacity .38s ease,transform .5s ease}
+  body.leaving .flash{opacity:1;transition:opacity .55s ease .12s}
+  .flash{position:absolute;inset:0;background:#0b0d15;opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="logo">C</div>
-    <h1>CZH</h1>
-    <p class="sub">卸载管理器 · 博客 · 下载中心<br><b>永久免费 · 无广告</b></p>
+  <div class="bg" id="bg"></div>
+  <div class="shade"></div>
+  <div class="veil" id="veil"></div>
+  <div class="glow" id="glow"></div>
+
+  <div class="poem" id="poem">
+    <div class="verse">随风潜入夜，润物细无声</div>
+    <div class="sign">CZH的小站</div>
   </div>
 
-  <div class="hint">
-    <span>上划进入</span>
+  <div class="hint" id="hint">
     <div class="chev"></div>
   </div>
   <div class="bar"><i id="barFill"></i></div>
+  <div class="flash"></div>
 
   <script>
   (function(){
     'use strict';
-    var fill = document.getElementById('barFill');
-    var going = false;
-    var startY = null;
-    var THRESHOLD = 70;
+    var bg=document.getElementById('bg'),
+        veil=document.getElementById('veil'),
+        glow=document.getElementById('glow'),
+        poem=document.getElementById('poem'),
+        hint=document.getElementById('hint'),
+        fill=document.getElementById('barFill');
+    var going=false, startY=null, THRESHOLD=70;
 
     function target(){ return '/blog/' + (location.search || ''); } // 透传 sharecode
-    function enter(){
-      if (going) return;
-      going = true;
-      if (fill) fill.style.width = '100%';
-      document.body.classList.add('leaving');
-      setTimeout(function(){ location.replace(target()); }, 280);
-    }
-    function progress(px){
-      if (!fill) return;
-      fill.style.width = Math.max(0, Math.min(100, (px / THRESHOLD) * 100)) + '%';
-    }
 
-    document.addEventListener('touchstart', function(e){
-      startY = e.touches[0].clientY;
-    }, {passive:true});
-    document.addEventListener('touchmove', function(e){
-      if (startY === null || going) return;
-      var dy = startY - e.touches[0].clientY; // 上划为正
-      if (dy > 0) e.preventDefault();
-      progress(dy);
-      if (dy >= THRESHOLD) enter();
-    }, {passive:false});
-    document.addEventListener('touchend', function(){
-      startY = null; if (!going) progress(0);
-    }, {passive:true});
-
-    var wheelLock = 0;
-    window.addEventListener('wheel', function(e){
-      if (going) return;
-      if (e.deltaY > 0){
-        progress(Math.min(e.deltaY * 2, THRESHOLD));
-        if (e.deltaY > 10 && Date.now() - wheelLock > 200){ wheelLock = Date.now(); enter(); }
+    // 渐进式渐变：p 从 0 到 1
+    function render(p){
+      p=Math.max(0,Math.min(1,p));
+      bg.style.transform='scale('+(1.06+p*0.12)+')';
+      bg.style.filter='brightness('+(0.72+p*0.28)+') saturate('+(1.05+p*0.18)+')';
+      veil.style.opacity=p;
+      glow.style.opacity=p*0.9;
+      if(poem){
+        poem.style.opacity=1-p;
+        poem.style.transform='translateY(calc(-50% - '+(p*24)+'px))';
       }
-    }, {passive:true});
+      hint.style.opacity=1-p;
+      if(fill) fill.style.width=(p*100)+'%';
+    }
+    function enter(){
+      if(going) return;
+      going=true;
+      render(1);
+      document.body.classList.add('leaving');
+      setTimeout(function(){ location.replace(target()); }, 520);
+    }
+    function progress(px){ render(px/THRESHOLD); }
 
-    window.addEventListener('keydown', function(e){
-      if (['ArrowDown','ArrowUp','Enter',' ','PageDown'].indexOf(e.key) !== -1){
+    document.addEventListener('touchstart',function(e){
+      startY=e.touches[0].clientY;
+    },{passive:true});
+    document.addEventListener('touchmove',function(e){
+      if(startY===null||going) return;
+      var dy=startY-e.touches[0].clientY; // 上划为正
+      if(dy>0) e.preventDefault();
+      progress(dy);
+      if(dy>=THRESHOLD) enter();
+    },{passive:false});
+    document.addEventListener('touchend',function(){
+      startY=null; if(!going) render(0);
+    },{passive:true});
+
+    var wheelLock=0;
+    window.addEventListener('wheel',function(e){
+      if(going) return;
+      if(e.deltaY>0){
+        progress(Math.min(e.deltaY*2,THRESHOLD));
+        if(e.deltaY>10 && Date.now()-wheelLock>200){ wheelLock=Date.now(); enter(); }
+      }
+    },{passive:true});
+
+    window.addEventListener('keydown',function(e){
+      if(['ArrowDown','ArrowUp','Enter',' ','PageDown'].indexOf(e.key)!==-1){
         e.preventDefault(); enter();
       }
     });
-    document.body.addEventListener('click', enter);
+    document.body.addEventListener('click',enter);
   })();
   </script>
 </body>
