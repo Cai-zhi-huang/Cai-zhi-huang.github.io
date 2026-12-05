@@ -259,7 +259,9 @@
       }catch(e){ loading.textContent = P.message(e); }
     }
 
-    document.getElementById('loginBtn').addEventListener('click',function(){ P.requireLogin(); });
+    document.getElementById('loginBtn').addEventListener('click',async function(){
+      try{ await P.ready(); P.requireLogin(); }catch(e){ showToast(P.message(e)); }
+    });
     document.getElementById('logoutBtn').addEventListener('click',function(){ window.CZHAuth.signOut(); });
     document.getElementById('newPostBtn').addEventListener('click',function(){ openPostForm(null); });
     document.getElementById('postCancel').addEventListener('click',closePostForm);

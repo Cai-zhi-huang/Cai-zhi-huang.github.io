@@ -161,7 +161,8 @@
       }catch(e){ say(P.message(e)); }
       finally{ createBtn.disabled = false; }
     }
-    createBtn.addEventListener('click', function(){
+    createBtn.addEventListener('click', async function(){
+      try{ await P.ready(); }catch(e){ say(P.message(e)); return; }
       var s = P.state();
       if(!s.signedIn){ pendingCreate = true; P.requireLogin(); return; }
       goCreate();
