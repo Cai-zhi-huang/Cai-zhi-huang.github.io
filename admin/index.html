@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>评论管理 · CZH的小站</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--bg:#0b0d15;--card:#151827;--fg:#e8eaf0;--sub:#98a2b8;--line:rgba(148,163,184,.22);--accent:#60a5fa}
+  body{background:var(--bg);color:var(--fg);min-height:100vh;
+    font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;padding:32px 20px}
+  .wrap{max-width:860px;margin:0 auto}
+  header{display:flex;align-items:baseline;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+  h1{font-size:22px;font-weight:700;letter-spacing:.04em}
+  header a{color:var(--sub);font-size:13px;text-decoration:none}
+  header a:hover{color:var(--accent)}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  input[type=password]{flex:1;min-width:220px;padding:11px 14px;border-radius:10px;
+    border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:14px;outline:none}
+  input[type=password]:focus{border-color:var(--accent)}
+  button{padding:10px 18px;border:none;border-radius:10px;cursor:pointer;font-size:14px;font-weight:600;
+    background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff}
+  button.ghost{background:rgba(148,163,184,.14);color:var(--fg)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .msg{font-size:13px;min-height:20px;margin-bottom:14px;color:#fca5a5}
+  .msg.ok{color:#86efac}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:16px 18px;margin-bottom:12px}
+  .meta{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-bottom:8px}
+  .meta b{color:#f3d9a4;font-weight:600;word-break:break-all}
+  .body{font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word;margin-bottom:12px}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .id{font-size:12px;color:var(--sub)}
+  .del{padding:7px 14px;font-size:12px;background:rgba(239,68,68,.18);color:#fca5a5;
+    border:1px solid rgba(239,68,68,.35)}
+  .empty{color:var(--sub);font-size:14px;padding:30px;text-align:center}
+  .lock{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:30px;text-align:center;color:var(--sub);font-size:14px;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>评论管理</h1>
+    <a href="/blog/">返回博客</a>
+  </header>
+
+  <div class="bar">
+    <input type="password" id="secret" placeholder="输入管理员密钥" autocomplete="off">
+    <button id="refreshBtn">加载评论</button>
+    <button class="ghost" id="exitBtn">清除密钥</button>
+  </div>
+  <div class="msg" id="msg"></div>
+  <div id="list"><div class="lock">输入管理员密钥后点「加载评论」。密钥只用于服务端校验，不会保存在网页里。</div></div>
+</div>
+
+<script src="/cloud-config.js"></script>
+<script src="/cloud-sdk.global.js"></script>
+<script>
+(function(){
+  'use strict';
+  var CFG = window.CZH_CLOUD_CONFIG;
+  var list = document.getElementById('list');
+  var msg  = document.getElementById('msg');
+  var secretInput = document.getElementById('secret');
+  var refreshBtn = document.getElementById('refreshBtn');
+  var exitBtn = document.getElementById('exitBtn');
+  var cloud = null;
+
+  function say(text, ok){
+    msg.textContent = text || '';
+    msg.className = 'msg' + (ok ? ' ok' : '');
+  }
+  function el(tag, cls, text){
+    var n = document.createElement(tag);
+    if(cls) n.className = cls;
+    if(text !== undefined) n.textContent = text;
+    return n;
+  }
+  function timeStr(ts){
+    try{
+      var d = new Date(ts);
+      return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+
+             String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+    }catch(e){ return ''; }
+  }
+
+  function initCloud(){
+    if(!CFG || !CFG.endpoint || !CFG.publishableKey){ say('云端配置缺失，请刷新重试'); return false; }
+    if(!window.WorkBuddyCloud || !window.WorkBuddyCloud.createWorkBuddyCloud){ say('云端 SDK 未加载，请检查网络后刷新'); return false; }
+    try{
+      cloud = window.WorkBuddyCloud.createWorkBuddyCloud({
+        endpoint: CFG.endpoint,
+        oauthRelayBaseUrl: CFG.oauthRelayBaseUrl,
+        publishableKey: CFG.publishableKey
+      });
+      return true;
+    }catch(e){ say('云端初始化失败：'+(e && e.message ? e.message : '未知错误')); return false; }
+  }
+
+  function secret(){ return secretInput.value.trim(); }
+
+  function render(rows){
+    list.textContent = '';
+    if(!rows || !rows.length){ list.appendChild(el('div','empty','暂无评论')); return; }
+    rows.forEach(function(r){
+      var card = el('div','card');
+      var meta = el('div','meta');
+      meta.appendChild(el('span',null,'文章：'));
+      meta.appendChild(el('b',null,r.page));
+      meta.appendChild(el('span',null,'· '+String(r.author || '')+' · '+timeStr(r.created_at)));
+      card.appendChild(meta);
+      card.appendChild(el('div','body',r.content));
+      var row = el('div','row');
+      row.appendChild(el('span','id','ID '+r.id));
+      var del = el('button','del','删除');
+      del.type = 'button';
+      del.addEventListener('click', function(){ remove(r.id, del); });
+      row.appendChild(del);
+      card.appendChild(row);
+      list.appendChild(card);
+    });
+  }
+
+  function load(){
+    if(!secret()){ say('请先输入管理员密钥'); return; }
+    if(!cloud && !initCloud()) return;
+    refreshBtn.disabled = true;
+    say('加载中…');
+    cloud.database.from('comments').select('*').order('created_at',{ascending:false})
+      .then(function(res){
+        refreshBtn.disabled = false;
+        if(res.error){ say('加载失败：'+res.error.message); return; }
+        render(res.data || []);
+        say('共 '+((res.data||[]).length)+' 条评论', true);
+      })
+      .catch(function(e){ refreshBtn.disabled = false; say('加载失败：'+(e && e.message ? e.message : '网络错误')); });
+  }
+
+  function remove(id, btn){
+    if(!secret()){ say('请先输入管理员密钥'); return; }
+    if(!window.confirm('确定删除这条评论？此操作不可撤销。')) return;
+    btn.disabled = true;
+    say('删除中…');
+    cloud.database.rpc('admin_delete_comment', { p_secret: secret(), p_id: id })
+      .then(function(res){
+        btn.disabled = false;
+        if(res.error){ say('删除失败：'+res.error.message); return; }
+        if(res.data === false){ say('密钥错误，删除未执行'); return; }
+        say('已删除 ID '+id, true);
+        load();
+      })
+      .catch(function(e){ btn.disabled = false; say('删除失败：'+(e && e.message ? e.message : '网络错误')); });
+  }
+
+  refreshBtn.addEventListener('click', load);
+  secretInput.addEventListener('keydown', function(e){ if(e.key === 'Enter') load(); });
+  exitBtn.addEventListener('click', function(){
+    secretInput.value = '';
+    list.textContent = '';
+    list.appendChild(el('div','lock','密钥已清除。'));
+    say('');
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="description" content="在 CZH 小站阅读个人博客，登录后写自己的文章。">
+<title>个人博客 · CZH小站</title>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<style>
+  #czh-auth-trigger{display:none!important}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:#080b14}
+  body{min-height:100dvh;color:#e9eef8;overflow-x:hidden;
+    font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:#080b14}
+  #czh-scifi-bg{z-index:0!important;opacity:.42}
+  .page-bg{position:fixed;inset:0;z-index:-1;background-image:url('/start-bg.jpg');
+    background-size:cover;background-position:center 42%;filter:brightness(.32) saturate(1.15)}
+  .page-bg:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,11,20,.86),rgba(8,11,20,.62) 50%,rgba(8,11,20,.92))}
+  .wrap{position:relative;z-index:2;width:min(1000px,92vw);margin:0 auto;padding:22px 0 50px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:34px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:800;letter-spacing:.06em;color:#eaf1ff;text-decoration:none}
+  .brand i{width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,#60a5fa,#a78bfa);box-shadow:0 0 16px rgba(96,165,250,.8)}
+  .nav{display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+  .nav a,.nav button{font:600 12px/1 system-ui,"Microsoft YaHei",sans-serif;color:#dbe7ff;text-decoration:none;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);padding:8px 12px;border-radius:999px;cursor:pointer}
+  .nav a:hover,.nav button:hover{border-color:#60a5fa;color:#fff}
+  .blog-head{padding:30px;border-radius:20px;background:rgba(16,22,38,.7);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(12px);margin-bottom:20px}
+  .eyebrow{font-size:11px;letter-spacing:.18em;color:#7fa9e8;margin-bottom:10px}
+  .blog-head h1{font-size:clamp(28px,5vw,44px);line-height:1.2;margin-bottom:10px;color:#fff}
+  .desc{font-size:14px;line-height:1.8;color:#a5b2c9;max-width:720px}
+  .date{margin-top:10px;font-size:11px;color:#64748b}
+  .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}
+  .btn{border:none;border-radius:11px;padding:10px 16px;cursor:pointer;font:700 13px/1 system-ui,"Microsoft YaHei",sans-serif;
+    text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  .btn-primary{background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff}
+  .btn-ghost{background:rgba(255,255,255,.07);color:#e6edfb;border:1px solid rgba(255,255,255,.15)}
+  .btn-danger{background:rgba(248,113,113,.12);color:#fca5a5;border:1px solid rgba(248,113,113,.28)}
+  .btn:disabled{opacity:.55;cursor:wait}
+  .panel{margin-top:20px;padding:20px;border-radius:14px;background:rgba(8,12,22,.62);border:1px solid rgba(255,255,255,.1)}
+  .panel[hidden]{display:none}
+  .panel h3{font-size:15px;margin-bottom:14px;color:#dce8ff}
+  .panel input,.panel textarea{width:100%;border-radius:10px;border:1px solid rgba(255,255,255,.16);
+    background:rgba(255,255,255,.05);color:#eef4ff;padding:11px 12px;font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif;outline:none;margin-bottom:10px}
+  .panel input:focus,.panel textarea:focus{border-color:#60a5fa}
+  .panel textarea{min-height:150px;resize:vertical;white-space:pre-wrap}
+  .panel label.check{display:flex;align-items:center;gap:8px;font-size:13px;color:#aebbd2;margin-bottom:14px;cursor:pointer}
+  .row{display:flex;gap:9px;flex-wrap:wrap}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:30;padding:10px 16px;border-radius:999px;
+    background:rgba(15,23,42,.92);border:1px solid rgba(96,165,250,.4);color:#dbeafe;font-size:12px;opacity:0;transition:.25s;pointer-events:none}
+  .toast.show{opacity:1}
+  .post{padding:24px;margin-bottom:14px;border-radius:16px;background:rgba(16,22,38,.7);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(10px)}
+  .post-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .post h2{font-size:19px;line-height:1.4;color:#f4f7ff;margin-bottom:6px}
+  .post time{font-size:11px;color:#6f7d96}
+  .badge{display:inline-block;margin-left:8px;padding:2px 7px;border-radius:999px;font-size:10px;background:rgba(250,204,21,.14);color:#fde68a;border:1px solid rgba(250,204,21,.3)}
+  .post-body{font-size:14px;line-height:1.95;color:#c4cfdf;white-space:pre-wrap;word-break:break-word}
+  .post-actions{display:flex;gap:8px;margin-top:14px}
+  .post-actions .btn{padding:7px 11px;font-size:11px}
+  .empty{padding:46px 20px;text-align:center;border-radius:16px;border:1px dashed rgba(255,255,255,.13);
+    color:#8492ab;background:rgba(16,22,38,.5);font-size:13px;line-height:1.9}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+  .card{display:block;padding:20px;border-radius:16px;text-decoration:none;color:inherit;min-height:130px;
+    background:rgba(16,22,38,.7);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(10px)}
+  .card:hover{border-color:rgba(96,165,250,.55);transform:translateY(-2px)}
+  .card h3{font-size:16px;margin-bottom:9px;color:#f3f7ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .card p{font-size:12px;line-height:1.7;color:#94a3bd;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .loading{padding:70px 20px;text-align:center;color:#8492ab;font-size:13px}
+  @media(max-width:620px){.blog-head{padding:22px}.post{padding:18px}}
+</style>
+</head>
+<body>
+  <div class="page-bg" aria-hidden="true"></div>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" id="homeLink" href="/home/"><i></i><span>CZH 小站 · 个人博客</span></a>
+      <nav class="nav">
+        <a id="portalLink" href="/home/">创建我的博客</a>
+        <a id="czhLink" href="/blog/">CZH 博客</a>
+        <button id="loginBtn" type="button">登录</button>
+        <a id="meLink" href="/me/" hidden>个人中心</a>
+        <button id="logoutBtn" type="button" hidden>退出</button>
+      </nav>
+    </header>
+
+    <main>
+      <div id="loading" class="loading">正在加载博客…</div>
+
+      <section id="blogView" hidden>
+        <div class="blog-head">
+          <div class="eyebrow">PERSONAL BLOG · 个人博客</div>
+          <h1 id="blogTitle"></h1>
+          <p id="blogDesc" class="desc"></p>
+          <div id="blogDate" class="date"></div>
+          <div class="actions">
+            <button id="shareBtn" class="btn btn-ghost" type="button">复制博客链接</button>
+            <button id="profileBtn" class="btn btn-ghost" type="button" hidden>编辑博客资料</button>
+            <button id="newPostBtn" class="btn btn-primary" type="button" hidden>写文章</button>
+          </div>
+
+          <div id="profilePanel" class="panel" hidden>
+            <h3>编辑博客资料</h3>
+            <input id="pfTitle" type="text" maxlength="60" placeholder="博客标题">
+            <input id="pfDesc" type="text" maxlength="160" placeholder="一句话简介">
+            <div class="row">
+              <button id="pfSave" class="btn btn-primary" type="button">保存</button>
+              <button id="pfCancel" class="btn btn-ghost" type="button">取消</button>
+            </div>
+          </div>
+
+          <div id="postPanel" class="panel" hidden>
+            <h3 id="postPanelTitle">写一篇文章</h3>
+            <input id="postTitle" type="text" maxlength="120" placeholder="文章标题">
+            <textarea id="postContent" placeholder="正文内容，支持换行"></textarea>
+            <label class="check"><input id="postPublished" type="checkbox" checked> 立即发布（不勾选则仅自己可见）</label>
+            <div class="row">
+              <button id="postSave" class="btn btn-primary" type="button">保存文章</button>
+              <button id="postCancel" class="btn btn-ghost" type="button">取消</button>
+            </div>
+          </div>
+        </div>
+        <div id="posts"></div>
+      </section>
+
+      <section id="dirView" hidden>
+        <div class="blog-head">
+          <div class="eyebrow">BLOG DIRECTORY · 博客广场</div>
+          <h1>大家的博客</h1>
+          <p class="desc">每一个地址的背后，都是一个人自己的小站。</p>
+        </div>
+        <div id="dirGrid" class="grid"></div>
+      </section>
+    </main>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <script src="/cloud-config.js"></script>
+  <script src="/cloud-auth.js"></script>
+  <script src="/blog-platform.js"></script>
+  <script src="/sci-fi-bg.js"></script>
+  <script>
+  (function(){
+    'use strict';
+    var P = window.CZHBlogPlatform;
+    var slug = new URLSearchParams(location.search).get('b') || '';
+    var currentBlog = null, isOwner = false, editingId = null;
+    var suppressAuthReload = false;
+    var loading = document.getElementById('loading');
+    var blogView = document.getElementById('blogView');
+    var dirView = document.getElementById('dirView');
+    var toast = document.getElementById('toast');
+
+    function suffix(){ return P ? P.shareSuffix() : ''; }
+    document.getElementById('homeLink').href = '/home/' + suffix();
+    document.getElementById('portalLink').href = '/home/' + suffix();
+    document.getElementById('czhLink').href = '/blog/' + suffix();
+    document.getElementById('meLink').href = '/me/' + suffix();
+
+    function showToast(text){
+      toast.textContent = text || ''; toast.classList.add('show');
+      setTimeout(function(){ toast.classList.remove('show'); }, 1800);
+    }
+    function renderAuth(s){
+      document.getElementById('loginBtn').hidden = !!(s && s.signedIn);
+      document.getElementById('meLink').hidden = !(s && s.signedIn);
+      document.getElementById('logoutBtn').hidden = !(s && s.signedIn);
+    }
+    function el(tag, cls, text){ var n=document.createElement(tag); if(cls)n.className=cls; if(text!=null)n.textContent=text; return n; }
+
+    async function loadPosts(){
+      var box = document.getElementById('posts');
+      box.replaceChildren();
+      try{
+        var posts = await P.listPosts(slug, isOwner);
+        if(!posts.length){
+          box.appendChild(el('div','empty', isOwner
+            ? '这里还没有文章。点上面的「写文章」，发布第一篇吧。'
+            : '这个博客还没有发布文章。'));
+          return;
+        }
+        posts.forEach(function(post){
+          var art = el('article','post');
+          var head = el('div','post-head');
+          var left = el('div');
+          var h = el('h2',null,post.title || '未命名文章');
+          var t = el('time',null,P.formatDate(post.created_at));
+          if(!post.published) h.appendChild(el('span','badge','草稿'));
+          left.appendChild(h); left.appendChild(t); head.appendChild(left);
+          art.appendChild(head);
+          art.appendChild(el('div','post-body',post.content || ''));
+          if(isOwner){
+            var acts = el('div','post-actions');
+            var edit = el('button','btn btn-ghost','编辑'); edit.type='button';
+            edit.addEventListener('click',function(){ openPostForm(post); });
+            var del = el('button','btn btn-danger','删除'); del.type='button';
+            del.addEventListener('click',async function(){
+              if(!window.confirm('确定删除《'+(post.title||'未命名文章')+'》吗？此操作不可恢复。')) return;
+              try{ await P.deletePost(post.id); await loadPosts(); showToast('文章已删除'); }
+              catch(e){ showToast(P.message(e)); }
+            });
+            acts.appendChild(edit); acts.appendChild(del); art.appendChild(acts);
+          }
+          box.appendChild(art);
+        });
+      }catch(e){ box.appendChild(el('div','empty',P.message(e))); }
+    }
+
+    function openPostForm(post){
+      var panel = document.getElementById('postPanel');
+      editingId = post ? post.id : null;
+      document.getElementById('postPanelTitle').textContent = post ? '编辑文章' : '写一篇文章';
+      document.getElementById('postTitle').value = post ? (post.title||'') : '';
+      document.getElementById('postContent').value = post ? (post.content||'') : '';
+      document.getElementById('postPublished').checked = post ? !!post.published : true;
+      panel.hidden = false;
+      panel.scrollIntoView({behavior:'smooth',block:'center'});
+      document.getElementById('postTitle').focus();
+    }
+    function closePostForm(){
+      document.getElementById('postPanel').hidden = true; editingId = null;
+      document.getElementById('postTitle').value = '';
+      document.getElementById('postContent').value = '';
+    }
+
+    async function loadBlog(){
+      try{
+        var blog = await P.getBlog(slug);
+        if(!blog){
+          loading.hidden = true;
+          dirView.hidden = false;
+          document.getElementById('dirGrid').appendChild(el('div','empty','没有找到这个博客。'));
+          return;
+        }
+        currentBlog = blog; isOwner = P.isOwner(blog);
+        document.title = (blog.title || '个人博客') + ' · CZH小站';
+        document.getElementById('blogTitle').textContent = blog.title || '未命名博客';
+        document.getElementById('blogDesc').textContent = blog.description || '';
+        document.getElementById('blogDate').textContent = '创建于 ' + P.formatDate(blog.created_at);
+        document.getElementById('profileBtn').hidden = !isOwner;
+        document.getElementById('newPostBtn').hidden = !isOwner;
+        loading.hidden = true; blogView.hidden = false;
+        await loadPosts();
+      }catch(e){
+        loading.textContent = P.message(e);
+      }
+    }
+
+    async function loadDirectory(){
+      try{
+        var blogs = await P.listBlogs(24);
+        loading.hidden = true; dirView.hidden = false;
+        var grid = document.getElementById('dirGrid'); grid.replaceChildren();
+        if(!blogs.length){ grid.appendChild(el('div','empty','还没有博客，去创建一个吧。')); return; }
+        blogs.forEach(function(b){
+          var a = el('a','card'); a.href = P.blogUrl(b.slug);
+          a.appendChild(el('h3',null,b.title||'未命名博客'));
+          a.appendChild(el('p',null,b.description||'这个人还没有写简介'));
+          grid.appendChild(a);
+        });
+      }catch(e){ loading.textContent = P.message(e); }
+    }
+
+    document.getElementById('loginBtn').addEventListener('click',function(){ P.requireLogin(); });
+    document.getElementById('logoutBtn').addEventListener('click',function(){ window.CZHAuth.signOut(); });
+    document.getElementById('newPostBtn').addEventListener('click',function(){ openPostForm(null); });
+    document.getElementById('postCancel').addEventListener('click',closePostForm);
+    document.getElementById('postSave').addEventListener('click',async function(){
+      var title = document.getElementById('postTitle').value.trim();
+      var content = document.getElementById('postContent').value;
+      if(!title){ showToast('请输入文章标题'); return; }
+      var pub = document.getElementById('postPublished').checked;
+      var btn = this; btn.disabled = true;
+      try{
+        if(editingId) await P.updatePost(editingId,title,content,pub);
+        else await P.createPost(slug,title,content,pub);
+        closePostForm(); await loadPosts(); showToast('文章已保存');
+      }catch(e){ showToast(P.message(e)); }
+      finally{ btn.disabled = false; }
+    });
+
+    document.getElementById('profileBtn').addEventListener('click',function(){
+      document.getElementById('pfTitle').value = currentBlog ? (currentBlog.title||'') : '';
+      document.getElementById('pfDesc').value = currentBlog ? (currentBlog.description||'') : '';
+      document.getElementById('profilePanel').hidden = false;
+    });
+    document.getElementById('pfCancel').addEventListener('click',function(){ document.getElementById('profilePanel').hidden = true; });
+    document.getElementById('pfSave').addEventListener('click',async function(){
+      var title = document.getElementById('pfTitle').value.trim();
+      var desc = document.getElementById('pfDesc').value.trim();
+      if(!title){ showToast('博客标题不能为空'); return; }
+      var btn = this; btn.disabled = true;
+      try{
+        await P.updateBlog(slug,title,desc);
+        document.getElementById('profilePanel').hidden = true;
+        document.getElementById('blogTitle').textContent = title;
+        document.getElementById('blogDesc').textContent = desc;
+        showToast('资料已保存');
+      }catch(e){ showToast(P.message(e)); }
+      finally{ btn.disabled = false; }
+    });
+    document.getElementById('shareBtn').addEventListener('click',async function(){
+      var url = location.href;
+      try{ await navigator.clipboard.writeText(url); showToast('博客链接已复制'); }
+      catch(e){ showToast('请手动复制地址栏链接'); }
+    });
+
+    async function init(){
+      try{
+        await P.ready();
+        renderAuth(P.state());
+        suppressAuthReload = true;
+        window.CZHAuth.onAuthChange(function(){ if(!suppressAuthReload) location.reload(); });
+        suppressAuthReload = false;
+        if(slug) await loadBlog(); else await loadDirectory();
+      }catch(e){ loading.textContent = P.message(e); }
+    }
+    init();
+  })();
+  </script>
+</body>
+</html>

@@ -90,6 +90,14 @@
     transition:opacity .38s ease,transform .5s ease}
   body.leaving .flash{opacity:1;transition:opacity .55s ease .12s}
   .flash{position:absolute;inset:0;background:#0b0d15;opacity:0;pointer-events:none}
+
+  /* 一键创建个人博客入口 */
+  .home-link{position:absolute;z-index:70;right:14px;top:14px;
+    padding:8px 13px;border-radius:999px;text-decoration:none;
+    border:1px solid rgba(255,255,255,.28);background:rgba(10,14,24,.42);
+    color:#e8eefb;font:600 12px/1.2 system-ui,"Microsoft YaHei",sans-serif;
+    backdrop-filter:blur(8px);box-shadow:0 2px 14px rgba(0,0,0,.28)}
+  .home-link:hover{border-color:#60a5fa;color:#fff}
 </style>
 </head>
 <body>
@@ -108,6 +116,7 @@
   </div>
   <div class="bar"><i id="barFill"></i></div>
   <div class="flash"></div>
+  <a class="home-link" id="createHome" href="/home/">创建我的博客</a>
 
   <script>
   (function(){
@@ -119,6 +128,11 @@
         hint=document.getElementById('hint'),
         fill=document.getElementById('barFill');
     var going=false, startY=null, THRESHOLD=70;
+    var homeLink=document.getElementById('createHome');
+    if(homeLink){
+      homeLink.href='/home/' + (location.search || ''); // 透传 sharecode
+      homeLink.addEventListener('click',function(e){ e.stopPropagation(); });
+    }
 
     function target(){ return '/blog/' + (location.search || ''); } // 透传 sharecode
 

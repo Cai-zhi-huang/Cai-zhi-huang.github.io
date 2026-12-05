@@ -1,0 +1,44 @@
+/* CZH 小站 · 顶栏与页面顶边分离（悬浮效果） */
+#top-row {
+  padding-top: 14px;
+}
+/* sticky 受父容器 #top-row 高度限制，滚过就跟着走；改成 fixed 固定在视口顶部，
+   和侧栏一样始终停留。左右居中靠内部 mx-auto，宽度铺满视口。 */
+#navbar-wrapper {
+  position: fixed !important;
+  top: 14px;
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: 50;
+}
+/* 去掉原来贴顶用的遮挡块，否则会露出一条方角 */
+#navbar > .absolute.-top-8 {
+  display: none;
+}
+/* 恢复四角圆角（原模板用 !rounded-t-none 把上两角设为 0） */
+#navbar .card-base {
+  border-radius: 1rem !important;
+  border-top-left-radius: 1rem !important;
+  border-top-right-radius: 1rem !important;
+}
+/* 滚动到顶后顶栏锁定在顶部：抵消 Fuwari 的 navbar-hidden 上移动画 */
+#navbar-wrapper.navbar-hidden,
+#navbar-wrapper {
+  --tw-translate-y: 0px !important;
+  transform: none !important;
+  opacity: 1 !important;
+  top: 14px !important;
+}
+/* 拉开顶栏与下方两栏的间距：原 5.5rem 只比顶栏高 2px，几乎贴在一起 */
+div[style*="top: 5.5rem"] {
+  top: 7.5rem !important;
+}
+/* 侧栏停靠位置下移到顶栏下方，避免被 fixed 顶栏压住；
+   z-index 高于渐隐遮罩(40)，让固定侧栏保持清晰不被遮罩盖淡 */
+#sidebar-sticky {
+  top: 7.5rem !important;
+  z-index: 45 !important;
+  position: sticky !important;
+}
+/* 顶部渐隐改由 top-fade.js 的 fixed 遮罩实现（mask-image 固定在元素顶部，滚动后无效） */
