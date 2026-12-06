@@ -63,7 +63,8 @@
   }
 
   function mount() {
-    var host = document.querySelector('.markdown-content');
+    // 首页用 #czh-comments-host 指定挂载点；博客文章页沿用 .markdown-content
+    var host = document.getElementById('czh-comments-host') || document.querySelector('.markdown-content');
     if (!host) { mountedPage = null; return; }
     var key = pageKey();
     if (mountedPage === key && document.getElementById('czh-comments-box')) return;
@@ -162,7 +163,8 @@
       } catch (e) { msg.textContent = '发表失败'; btn.disabled = false; }
     });
 
-    host.parentNode.insertBefore(box, host.nextSibling);
+    if (host.id === 'czh-comments-host') { host.appendChild(box); }
+    else { host.parentNode.insertBefore(box, host.nextSibling); }
     load();
     if (auth()) {
       auth().onAuthChange(syncAuth);
