@@ -3,24 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>评论管理 · CZH的小站</title>
+<title>管理后台 · CZH的小站</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   :root{--bg:#0b0d15;--card:#151827;--fg:#e8eaf0;--sub:#98a2b8;--line:rgba(148,163,184,.22);--accent:#60a5fa}
   body{background:var(--bg);color:var(--fg);min-height:100vh;
     font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;padding:32px 20px}
-  .wrap{max-width:860px;margin:0 auto}
-  header{display:flex;align-items:baseline;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+  .wrap{max-width:940px;margin:0 auto}
+  header{display:flex;align-items:baseline;gap:12px;margin-bottom:18px;flex-wrap:wrap}
   h1{font-size:22px;font-weight:700;letter-spacing:.04em}
   header a{color:var(--sub);font-size:13px;text-decoration:none}
   header a:hover{color:var(--accent)}
+  .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+  .tab{padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:transparent;
+    color:var(--sub);cursor:pointer;font-size:13px;font-weight:600}
+  .tab.on{background:rgba(96,165,250,.16);border-color:rgba(96,165,250,.5);color:#dbeafe}
   .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-  input[type=password]{flex:1;min-width:220px;padding:11px 14px;border-radius:10px;
-    border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:14px;outline:none}
-  input[type=password]:focus{border-color:var(--accent)}
+  input[type=password],input[type=text],textarea{flex:1;min-width:220px;padding:11px 14px;border-radius:10px;
+    border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:14px;outline:none;font-family:inherit}
+  input[type=password]:focus,input[type=text]:focus,textarea:focus{border-color:var(--accent)}
+  textarea{width:100%;min-height:120px;resize:vertical;line-height:1.7}
   button{padding:10px 18px;border:none;border-radius:10px;cursor:pointer;font-size:14px;font-weight:600;
     background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff}
   button.ghost{background:rgba(148,163,184,.14);color:var(--fg)}
+  button.del{background:rgba(239,68,68,.18);color:#fca5a5;border:1px solid rgba(239,68,68,.35)}
+  button.sm{padding:7px 12px;font-size:12px}
   button:disabled{opacity:.5;cursor:not-allowed}
   .msg{font-size:13px;min-height:20px;margin-bottom:14px;color:#fca5a5}
   .msg.ok{color:#86efac}
@@ -28,30 +35,42 @@
     padding:16px 18px;margin-bottom:12px}
   .meta{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-bottom:8px}
   .meta b{color:#f3d9a4;font-weight:600;word-break:break-all}
-  .body{font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word;margin-bottom:12px}
+  .body{font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word;margin-bottom:12px;
+    max-height:180px;overflow:auto}
   .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .tools{display:flex;gap:8px;flex-wrap:wrap}
   .id{font-size:12px;color:var(--sub)}
-  .del{padding:7px 14px;font-size:12px;background:rgba(239,68,68,.18);color:#fca5a5;
-    border:1px solid rgba(239,68,68,.35)}
   .empty{color:var(--sub);font-size:14px;padding:30px;text-align:center}
   .lock{background:var(--card);border:1px solid var(--line);border-radius:14px;
     padding:30px;text-align:center;color:var(--sub);font-size:14px;line-height:1.8}
+  .editor{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .editor label{display:block;font-size:12px;color:var(--sub);margin:8px 0 4px}
+  .editor .row{justify-content:flex-end;margin-top:10px}
+  .back{display:inline-block;margin-bottom:12px;font-size:13px;color:var(--accent);cursor:pointer}
+  .badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10px;
+    background:rgba(250,204,21,.14);color:#fde68a;border:1px solid rgba(250,204,21,.3)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>评论管理</h1>
+    <h1>管理后台</h1>
     <a href="/blog/">返回博客</a>
+    <a href="/home/">首页</a>
   </header>
+
+  <div class="tabs">
+    <button class="tab on" id="tabComments" type="button">评论管理</button>
+    <button class="tab" id="tabBlogs" type="button">博客管理</button>
+  </div>
 
   <div class="bar">
     <input type="password" id="secret" placeholder="输入管理员密钥" autocomplete="off">
-    <button id="refreshBtn">加载评论</button>
+    <button id="loadBtn">加载评论</button>
     <button class="ghost" id="exitBtn">清除密钥</button>
   </div>
   <div class="msg" id="msg"></div>
-  <div id="list"><div class="lock">输入管理员密钥后点「加载评论」。密钥只用于服务端校验，不会保存在网页里。</div></div>
+  <div id="list"><div class="lock">输入管理员密钥后点「加载」。密钥只在调用云端函数时校验，不会保存在网页里。</div></div>
 </div>
 
 <script src="/cloud-config.js"></script>
@@ -63,9 +82,11 @@
   var list = document.getElementById('list');
   var msg  = document.getElementById('msg');
   var secretInput = document.getElementById('secret');
-  var refreshBtn = document.getElementById('refreshBtn');
+  var loadBtn = document.getElementById('loadBtn');
   var exitBtn = document.getElementById('exitBtn');
-  var cloud = null;
+  var tabComments = document.getElementById('tabComments');
+  var tabBlogs = document.getElementById('tabBlogs');
+  var cloud = null, tab = 'comments', currentSlug = null;
 
   function say(text, ok){
     msg.textContent = text || '';
@@ -84,7 +105,7 @@
              String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
     }catch(e){ return ''; }
   }
-
+  function secret(){ return secretInput.value.trim(); }
   function initCloud(){
     if(!CFG || !CFG.endpoint || !CFG.publishableKey){ say('云端配置缺失，请刷新重试'); return false; }
     if(!window.WorkBuddyCloud || !window.WorkBuddyCloud.createWorkBuddyCloud){ say('云端 SDK 未加载，请检查网络后刷新'); return false; }
@@ -97,12 +118,44 @@
       return true;
     }catch(e){ say('云端初始化失败：'+(e && e.message ? e.message : '未知错误')); return false; }
   }
-
-  function secret(){ return secretInput.value.trim(); }
-
-  function render(rows){
+  function rpc(name, params){
+    if(!cloud && !initCloud()) return Promise.reject(new Error('云端未就绪'));
+    return cloud.database.rpc(name, params).then(function(res){
+      if(res.error) throw res.error;
+      return res.data;
+    });
+  }
+  function lock(text){
     list.textContent = '';
-    if(!rows || !rows.length){ list.appendChild(el('div','empty','暂无评论')); return; }
+    list.appendChild(el('div','lock',text || '输入管理员密钥后加载。'));
+  }
+  function switchTab(t){
+    tab = t; currentSlug = null;
+    tabComments.classList.toggle('on', t==='comments');
+    tabBlogs.classList.toggle('on', t==='blogs');
+    loadBtn.textContent = t==='comments' ? '加载评论' : '加载博客';
+    lock('点「'+(t==='comments'?'加载评论':'加载博客')+'」。');
+    say('');
+  }
+  function load(){
+    if(!secret()){ say('请先输入管理员密钥'); return; }
+    if(tab==='comments') loadComments(); else loadBlogs();
+  }
+
+  // ---------- 评论 ----------
+  function loadComments(){
+    loadBtn.disabled = true; say('加载中…');
+    rpc('admin_list_comments', { p_secret: secret() })
+      .then(function(rows){
+        loadBtn.disabled = false;
+        renderComments(rows || []);
+        say('共 '+(rows||[]).length+' 条评论', true);
+      })
+      .catch(function(e){ loadBtn.disabled = false; say('加载失败：'+(e && e.message || '网络错误')); });
+  }
+  function renderComments(rows){
+    list.textContent = '';
+    if(!rows.length){ list.appendChild(el('div','empty','暂无评论')); return; }
     rows.forEach(function(r){
       var card = el('div','card');
       var meta = el('div','meta');
@@ -113,53 +166,149 @@
       card.appendChild(el('div','body',r.content));
       var row = el('div','row');
       row.appendChild(el('span','id','ID '+r.id));
-      var del = el('button','del','删除');
-      del.type = 'button';
-      del.addEventListener('click', function(){ remove(r.id, del); });
-      row.appendChild(del);
-      card.appendChild(row);
-      list.appendChild(card);
+      var del = el('button','del sm','删除'); del.type='button';
+      del.addEventListener('click',function(){
+        if(!window.confirm('确定删除这条评论？不可撤销。')) return;
+        del.disabled = true;
+        rpc('admin_delete_comment', { p_secret: secret(), p_id: r.id })
+          .then(function(ok){
+            if(ok===false){ say('密钥错误'); del.disabled=false; return; }
+            say('已删除', true); loadComments();
+          })
+          .catch(function(e){ del.disabled=false; say('删除失败：'+(e && e.message || '网络错误')); });
+      });
+      row.appendChild(del); card.appendChild(row); list.appendChild(card);
     });
   }
 
-  function load(){
-    if(!secret()){ say('请先输入管理员密钥'); return; }
-    if(!cloud && !initCloud()) return;
-    refreshBtn.disabled = true;
-    say('加载中…');
-    cloud.database.from('comments').select('*').order('created_at',{ascending:false})
-      .then(function(res){
-        refreshBtn.disabled = false;
-        if(res.error){ say('加载失败：'+res.error.message); return; }
-        render(res.data || []);
-        say('共 '+((res.data||[]).length)+' 条评论', true);
+  // ---------- 博客 ----------
+  function loadBlogs(){
+    loadBtn.disabled = true; say('加载中…');
+    rpc('admin_list_blogs', { p_secret: secret() })
+      .then(function(rows){
+        loadBtn.disabled = false;
+        renderBlogs(rows || []);
+        say('共 '+(rows||[]).length+' 个博客', true);
       })
-      .catch(function(e){ refreshBtn.disabled = false; say('加载失败：'+(e && e.message ? e.message : '网络错误')); });
+      .catch(function(e){ loadBtn.disabled=false; say('加载失败：'+(e && e.message || '网络错误')); });
+  }
+  function renderBlogs(rows){
+    list.textContent = '';
+    if(!rows.length){ list.appendChild(el('div','empty','还没有博客')); return; }
+    rows.forEach(function(b){
+      var card = el('div','card');
+      var meta = el('div','meta');
+      meta.appendChild(el('span',null,'地址：'));
+      meta.appendChild(el('b',null,b.slug));
+      meta.appendChild(el('span',null,'· owner '+String(b.owner_id||'').slice(0,12)+'… · '+b.post_count+' 篇文章 · '+timeStr(b.created_at)));
+      card.appendChild(meta);
+      card.appendChild(el('div','body',(b.title||'未命名博客')+'\n'+(b.description||'')));
+      var row = el('div','row'); row.appendChild(el('span','id','ID '+b.id));
+      var tools = el('div','tools');
+      var open = el('button','ghost sm','查看文章'); open.type='button';
+      open.addEventListener('click',function(){ loadPosts(b.slug, b.title); }); tools.appendChild(open);
+      var edit = el('button','ghost sm','编辑资料'); edit.type='button';
+      edit.addEventListener('click',function(){ openBlogEditor(b, card); }); tools.appendChild(edit);
+      var visit = el('button','ghost sm','打开'); visit.type='button';
+      visit.addEventListener('click',function(){ window.open(PBLOG(b.slug),'_blank'); }); tools.appendChild(visit);
+      var del = el('button','del sm','删除博客'); del.type='button';
+      del.addEventListener('click',function(){
+        if(!window.confirm('确定删除博客「'+(b.title||'未命名')+'」？该博客所有文章会一并删除，不可恢复。')) return;
+        rpc('admin_delete_blog', { p_secret: secret(), p_slug: b.slug })
+          .then(function(ok){ if(ok===false){ say('密钥错误'); return; } say('已删除博客', true); loadBlogs(); })
+          .catch(function(e){ say('删除失败：'+(e && e.message || '网络错误')); });
+      });
+      tools.appendChild(del); row.appendChild(tools); card.appendChild(row);
+      list.appendChild(card);
+    });
+  }
+  function PBLOG(slug){ return '/u/?b='+encodeURIComponent(slug); }
+
+  function openBlogEditor(b, card){
+    var old = card.querySelector('.editor'); if(old) old.remove();
+    var box = el('div','editor');
+    box.appendChild(el('label',null,'博客标题'));
+    var t = el('input'); t.type='text'; t.maxLength=60; t.value=b.title||''; box.appendChild(t);
+    box.appendChild(el('label',null,'简介'));
+    var d = el('input'); d.type='text'; d.maxLength=160; d.value=b.description||''; box.appendChild(d);
+    var row = el('div','row');
+    var cancel = el('button','ghost sm','取消'); cancel.type='button';
+    cancel.addEventListener('click',function(){ box.remove(); }); row.appendChild(cancel);
+    var save = el('button','sm','保存'); save.type='button';
+    save.addEventListener('click',function(){
+      save.disabled = true;
+      rpc('admin_update_blog', { p_secret: secret(), p_slug: b.slug, p_title: t.value.trim(), p_desc: d.value.trim() })
+        .then(function(ok){ if(ok===false){ say('密钥错误'); save.disabled=false; return; } say('已保存', true); loadBlogs(); })
+        .catch(function(e){ save.disabled=false; say('保存失败：'+(e && e.message || '网络错误')); });
+    });
+    row.appendChild(save); box.appendChild(row); card.appendChild(box); t.focus();
   }
 
-  function remove(id, btn){
-    if(!secret()){ say('请先输入管理员密钥'); return; }
-    if(!window.confirm('确定删除这条评论？此操作不可撤销。')) return;
-    btn.disabled = true;
-    say('删除中…');
-    cloud.database.rpc('admin_delete_comment', { p_secret: secret(), p_id: id })
-      .then(function(res){
-        btn.disabled = false;
-        if(res.error){ say('删除失败：'+res.error.message); return; }
-        if(res.data === false){ say('密钥错误，删除未执行'); return; }
-        say('已删除 ID '+id, true);
-        load();
-      })
-      .catch(function(e){ btn.disabled = false; say('删除失败：'+(e && e.message ? e.message : '网络错误')); });
+  function loadPosts(slug, title){
+    say('加载文章…');
+    rpc('admin_list_posts', { p_secret: secret(), p_slug: slug })
+      .then(function(rows){ renderPosts(slug, title||slug, rows||[]); say('共 '+(rows||[]).length+' 篇文章', true); })
+      .catch(function(e){ say('加载失败：'+(e && e.message || '网络错误')); });
+  }
+  function renderPosts(slug, title, rows){
+    list.textContent = '';
+    var back = el('span','back','← 返回博客列表'); back.tabIndex=0;
+    back.addEventListener('click',function(){ loadBlogs(); });
+    list.appendChild(back);
+    list.appendChild(el('h1',null,title));
+    if(!rows.length){ list.appendChild(el('div','empty','这个博客还没有文章')); return; }
+    rows.forEach(function(p){
+      var card = el('div','card');
+      var meta = el('div','meta');
+      meta.appendChild(el('span',null,timeStr(p.created_at)));
+      if(!p.published) meta.appendChild(el('span','badge','草稿'));
+      card.appendChild(meta);
+      card.appendChild(el('h1',null,p.title||'未命名文章'));
+      card.appendChild(el('div','body',p.content));
+      var row = el('div','row'); row.appendChild(el('span','id','ID '+p.id));
+      var tools = el('div','tools');
+      var edit = el('button','ghost sm','编辑'); edit.type='button';
+      edit.addEventListener('click',function(){ openPostEditor(p, card); }); tools.appendChild(edit);
+      var del = el('button','del sm','删除文章'); del.type='button';
+      del.addEventListener('click',function(){
+        if(!window.confirm('确定删除文章「'+(p.title||'未命名')+'」？不可恢复。')) return;
+        rpc('admin_delete_post', { p_secret: secret(), p_id: p.id })
+          .then(function(ok){ if(ok===false){ say('密钥错误'); return; } say('已删除', true); loadPosts(slug, title); })
+          .catch(function(e){ say('删除失败：'+(e && e.message || '网络错误')); });
+      });
+      tools.appendChild(del); row.appendChild(tools); card.appendChild(row);
+      list.appendChild(card);
+    });
+  }
+  function openPostEditor(p, card){
+    var old = card.querySelector('.editor'); if(old) old.remove();
+    var box = el('div','editor');
+    box.appendChild(el('label',null,'标题'));
+    var t = el('input'); t.type='text'; t.maxLength=120; t.value=p.title||''; box.appendChild(t);
+    box.appendChild(el('label',null,'正文'));
+    var c = el('textarea'); c.value=p.content||''; box.appendChild(c);
+    var lab = el('label',null,'立即发布（取消勾选则存为草稿）');
+    var pub = el('input'); pub.type='checkbox'; pub.checked=!!p.published;
+    lab.insertBefore(pub, lab.firstChild); box.appendChild(lab);
+    var row = el('div','row');
+    var cancel = el('button','ghost sm','取消'); cancel.type='button';
+    cancel.addEventListener('click',function(){ box.remove(); }); row.appendChild(cancel);
+    var save = el('button','sm','保存'); save.type='button';
+    save.addEventListener('click',function(){
+      save.disabled = true;
+      rpc('admin_update_post', { p_secret: secret(), p_id: p.id, p_title: t.value.trim(), p_content: c.value, p_published: pub.checked })
+        .then(function(ok){ if(ok===false){ say('密钥错误'); save.disabled=false; return; } say('已保存', true); loadPosts(p.blog_slug); })
+        .catch(function(e){ save.disabled=false; say('保存失败：'+(e && e.message || '网络错误')); });
+    });
+    row.appendChild(save); box.appendChild(row); card.appendChild(box); t.focus();
   }
 
-  refreshBtn.addEventListener('click', load);
+  tabComments.addEventListener('click',function(){ switchTab('comments'); });
+  tabBlogs.addEventListener('click',function(){ switchTab('blogs'); });
+  loadBtn.addEventListener('click', load);
   secretInput.addEventListener('keydown', function(e){ if(e.key === 'Enter') load(); });
   exitBtn.addEventListener('click', function(){
-    secretInput.value = '';
-    list.textContent = '';
-    list.appendChild(el('div','lock','密钥已清除。'));
-    say('');
+    secretInput.value=''; lock('密钥已清除。'); say('');
   });
 })();
 </script>
