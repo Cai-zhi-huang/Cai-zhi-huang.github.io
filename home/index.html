@@ -27,9 +27,9 @@
   .intro{text-align:center;margin:0 0 50px}
   .avatar{width:96px;height:96px;margin:0 auto 20px;border-radius:50%;
     background:linear-gradient(135deg,#3b82f6,#8b5cf6 55%,#f0abfc);
-    display:flex;align-items:center;justify-content:center;
-    font:800 34px/1 system-ui,"Microsoft YaHei",sans-serif;letter-spacing:.02em;
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
     box-shadow:0 0 0 4px rgba(255,255,255,.08),0 16px 46px rgba(96,80,246,.45)}
+  .avatar img{width:100%;height:100%;object-fit:cover;display:block}
   .intro h1{font-size:clamp(28px,5vw,44px);line-height:1.2;margin-bottom:16px;letter-spacing:-.02em;
     background:linear-gradient(110deg,#fff,#9ecbff 38%,#c4b5fd 68%,#f0abfc);
     -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
@@ -78,7 +78,7 @@
   <div class="page-bg" aria-hidden="true"></div>
   <div class="wrap">
     <section class="intro">
-      <div class="avatar">CZH</div>
+      <div class="avatar"><img src="/avatar.jpg" alt="CZH 的头像"></div>
       <h1>你好，我是 CZH</h1>
       <p class="bio">你好，我是 CZH。爱折腾的小站主人，写过卸载管理器，也做过一些好玩的小工具。喜欢把想法变成能用的东西，再把过程记录下来。很高兴在这里遇见你，欢迎留言。</p>
       <div class="sign">随风潜入夜，润物细无声</div>
