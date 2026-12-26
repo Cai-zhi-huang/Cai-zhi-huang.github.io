@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>祈愿点名 · CZH 的小站</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden}
+  body{
+    background:#050713;color:#f5f2ff;
+    font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    user-select:none;-webkit-user-select:none;
+    position:relative;
+  }
+  #sky{position:fixed;inset:0;z-index:0}
+  #fx{position:fixed;inset:0;z-index:5;pointer-events:none}
+  .vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 45%,transparent 28%,rgba(3,4,12,.72) 100%)}
+  .flash{position:fixed;inset:0;z-index:6;pointer-events:none;background:#fff;opacity:0}
+
+  .ui{position:relative;z-index:10;height:100dvh;display:flex;flex-direction:column;align-items:center}
+  header{width:min(1100px,94vw);display:flex;align-items:center;justify-content:space-between;
+    padding:18px 0;gap:12px}
+  .brand{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;letter-spacing:.14em;
+    background:linear-gradient(90deg,#ffe7a8,#ffd06b,#fff4d6);
+    -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+  .brand .star{font-size:18px;filter:drop-shadow(0 0 8px rgba(255,208,107,.9))}
+  .tools{display:flex;gap:8px}
+  .chip{border:1px solid rgba(255,225,160,.28);background:rgba(18,20,44,.62);color:#f0e4c8;
+    padding:8px 14px;border-radius:999px;font:600 12px/1 system-ui,"Microsoft YaHei",sans-serif;
+    cursor:pointer;backdrop-filter:blur(8px);transition:.18s}
+  .chip:hover{border-color:#ffd06b;background:rgba(48,40,70,.8);color:#fff}
+
+  .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    width:100%;padding:0 16px;position:relative}
+  /* 待机祈愿法阵 */
+  .sigil{position:relative;width:min(320px,72vw);height:min(320px,72vw);
+    display:flex;align-items:center;justify-content:center;transition:opacity .4s,transform .5s}
+  .sigil .ring{position:absolute;inset:0;border-radius:50%;
+    border:1px solid rgba(255,214,130,.42);
+    box-shadow:0 0 26px rgba(255,196,92,.18),inset 0 0 26px rgba(255,196,92,.1)}
+  .sigil .ring.r2{inset:12%;border-style:dashed;border-color:rgba(186,164,255,.55);animation:spin 28s linear infinite}
+  .sigil .ring.r3{inset:25%;border-color:rgba(255,232,168,.75);animation:spinR 20s linear infinite}
+  .sigil .ring.r4{inset:39%;border:1px solid rgba(255,255,255,.35);animation:spin 12s linear infinite}
+  .sigil .core{width:26%;height:26%;transform:rotate(45deg);border-radius:8px;
+    background:linear-gradient(135deg,rgba(255,232,168,.9),rgba(255,180,90,.35));
+    box-shadow:0 0 40px rgba(255,208,107,.65);
+    animation:breathe 3.2s ease-in-out infinite}
+  .sigil .rune{position:absolute;inset:-6%;border-radius:50%;
+    background:conic-gradient(from 0deg,transparent 0 8%,rgba(255,214,130,.28) 9%,transparent 11% 24%,
+      rgba(186,164,255,.22) 25%,transparent 27% 49%,rgba(255,214,130,.22) 50%,transparent 52% 74%,
+      rgba(186,164,255,.22) 75%,transparent 77%);
+    -webkit-mask:radial-gradient(circle,transparent 63%,#000 64%);mask:radial-gradient(circle,transparent 63%,#000 64%);
+    animation:spin 40s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes spinR{to{transform:rotate(-360deg)}}
+  @keyframes breathe{0%,100%{opacity:.75;transform:rotate(45deg) scale(.92)}50%{opacity:1;transform:rotate(45deg) scale(1.1)}}
+  body.drawing .sigil{animation:charge .9s ease-in forwards}
+  @keyframes charge{to{opacity:0;transform:scale(1.5) rotate(35deg)}}
+  body.revealed .sigil{opacity:0;pointer-events:none}
+
+  .hint{margin-top:30px;font-size:13px;letter-spacing:.22em;color:#b8b0d0;text-align:center;
+    transition:opacity .3s}
+  body.drawing .hint,body.revealed .hint{opacity:0}
+
+  /* 抽中结果 */
+  .result{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    opacity:0;pointer-events:none;transform:scale(.86);transition:opacity .5s,transform .65s cubic-bezier(.16,1,.3,1)}
+  body.revealed .result{opacity:1;transform:scale(1)}
+  .result .stars{font-size:22px;letter-spacing:.35em;text-indent:.35em;margin-bottom:16px;
+    color:#ffd97d;text-shadow:0 0 18px rgba(255,200,90,.9)}
+  .result .label{font-size:12px;letter-spacing:.4em;text-indent:.4em;color:#dcd3f5;margin-bottom:14px;opacity:.9}
+  .result .name{
+    font-size:clamp(46px,11vw,104px);font-weight:900;line-height:1.18;letter-spacing:.04em;
+    padding:0 18px;text-align:center;word-break:break-all;
+    background:linear-gradient(115deg,var(--c1),#fff 42%,var(--c2) 78%);
+    background-size:180% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 0 16px var(--glow)) drop-shadow(0 4px 30px rgba(0,0,0,.75));
+    animation:shimmerName 4s ease-in-out infinite}
+  @keyframes shimmerName{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+  .result .tag{margin-top:22px;padding:8px 20px;border-radius:999px;font-size:13px;letter-spacing:.16em;
+    border:1px solid var(--border);background:var(--bg);color:var(--c1);
+    box-shadow:0 0 24px var(--glow);backdrop-filter:blur(6px)}
+
+  .actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;padding:0 16px 14px}
+  .btn{border:none;border-radius:14px;padding:15px 30px;cursor:pointer;font:700 15px/1 system-ui,"Microsoft YaHei",sans-serif;
+    transition:transform .18s,box-shadow .18s}
+  .btn-main{color:#2b1b00;background:linear-gradient(135deg,#fff3c4,#ffd06b 52%,#f7a63c);
+    box-shadow:0 10px 40px rgba(255,190,80,.42),inset 0 1px 0 rgba(255,255,255,.7)}
+  .btn-main:hover{transform:translateY(-2px);box-shadow:0 14px 48px rgba(255,190,80,.6)}
+  .btn-main:disabled{opacity:.5;cursor:wait;transform:none}
+  .btn-sub{background:rgba(255,255,255,.08);color:#e6e0f5;border:1px solid rgba(255,255,255,.18)}
+  .btn-sub:hover{border-color:rgba(255,214,130,.6);background:rgba(255,214,130,.12)}
+  .drawnbar{width:min(1100px,94vw);min-height:40px;padding:8px 0 18px;display:flex;gap:7px;flex-wrap:wrap;
+    justify-content:center;align-items:center;font-size:12px;color:#9a93b4}
+  .pill{padding:5px 11px;border-radius:999px;font-weight:600;border:1px solid var(--border);
+    background:var(--bg);color:var(--c1);text-shadow:0 0 10px var(--glow)}
+
+  /* 名单抽屉 */
+  .drawer{position:fixed;z-index:30;right:0;top:0;bottom:0;width:min(420px,94vw);
+    background:rgba(12,14,30,.96);border-left:1px solid rgba(255,214,130,.22);
+    backdrop-filter:blur(18px);box-shadow:-16px 0 60px rgba(0,0,0,.55);
+    transform:translateX(105%);transition:transform .32s cubic-bezier(.16,1,.3,1);
+    display:flex;flex-direction:column;padding:22px}
+  .drawer.open{transform:translateX(0)}
+  .drawer h2{font-size:17px;margin-bottom:6px;color:#ffe0a3}
+  .drawer .tip{font-size:12px;color:#9a93b4;line-height:1.7;margin-bottom:14px}
+  .drawer textarea{flex:1;min-height:200px;resize:none;padding:12px;border-radius:12px;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#f3efff;
+    font:14px/1.8 system-ui,"Microsoft YaHei",sans-serif;outline:none}
+  .drawer textarea:focus{border-color:#ffd06b}
+  .drawer .row{display:flex;align-items:center;gap:10px;margin:14px 0;font-size:13px;color:#cfc7e6;cursor:pointer}
+  .drawer .row input{accent-color:#ffd06b;width:16px;height:16px}
+  .drawer .btns{display:flex;gap:10px;margin-top:8px}
+  .drawer .btns button{flex:1;padding:11px;border-radius:10px;border:none;cursor:pointer;font-weight:700;font-size:13px}
+  .save{background:linear-gradient(135deg,#fff3c4,#ffd06b);color:#2b1b00}
+  .close{background:rgba(255,255,255,.08);color:#e6e0f5;border:1px solid rgba(255,255,255,.16)!important}
+  .mask{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .28s}
+  .mask.open{opacity:1;pointer-events:auto}
+  @media(max-width:600px){.actions .btn{padding:13px 22px;font-size:14px}.result .stars{font-size:18px}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div class="vignette"></div>
+<canvas id="fx"></canvas>
+<div class="flash" id="flash"></div>
+
+<div class="ui">
+  <header>
+    <div class="brand"><span class="star">✦</span> 祈愿点名</div>
+    <div class="tools">
+      <button class="chip" id="soundBtn" type="button">🔊 音效</button>
+      <button class="chip" id="listBtn" type="button">名单设置</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="sigil" id="sigil" aria-hidden="true">
+      <div class="rune"></div>
+      <div class="ring"></div>
+      <div class="ring r2"></div>
+      <div class="ring r3"></div>
+      <div class="ring r4"></div>
+      <div class="core"></div>
+    </div>
+    <div class="hint" id="hint">点击「开始点名」，静候星光降临</div>
+    <div class="result" id="result">
+      <div class="stars">✦ ✦ ✦ ✦ ✦</div>
+      <div class="label">祈愿达成 · 本次点到</div>
+      <div class="name" id="nameText"></div>
+      <div class="tag" id="nameTag">上台吧！</div>
+    </div>
+  </main>
+
+  <div class="actions">
+    <button class="btn btn-main" id="drawBtn" type="button">✦ 开始点名</button>
+    <button class="btn btn-sub" id="resetBtn" type="button">清空已点</button>
+  </div>
+  <div class="drawnbar" id="drawnBar"></div>
+</div>
+
+<div class="mask" id="mask"></div>
+<aside class="drawer" id="drawer">
+  <h2>名单设置</h2>
+  <p class="tip">每行一个名字，自动保存本机。每个名字会按名单顺序分配一种专属颜色，互不重复。</p>
+  <textarea id="namesInput" spellcheck="false" placeholder="一行一个名字&#10;例如：&#10;张三&#10;李四&#10;王五"></textarea>
+  <label class="row"><input type="checkbox" id="noRepeat" checked> 不重复点名（点过的跳过）</label>
+  <div class="btns">
+    <button class="save" id="saveBtn" type="button">保存名单</button>
+    <button class="close" id="closeBtn" type="button">关闭</button>
+  </div>
+</aside>
+
+<script>
+(function(){
+  'use strict';
+  var DEFAULT_NAMES = ['林澈','苏晚','陈星野','顾知夏','沈墨','叶千秋','陆清明','江屿','白露','许知远'];
+  var LS_NAMES = 'czh_pick_names_v1', LS_DRAWN = 'czh_pick_drawn_v1', LS_NOREPEAT = 'czh_pick_norepeat_v1';
+  var $ = function(id){ return document.getElementById(id); };
+  var sky = $('sky'), fx = $('fx'), sctx = sky.getContext('2d'), fctx = fx.getContext('2d');
+  var W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+  var names = load(LS_NAMES, DEFAULT_NAMES);
+  var drawn = load(LS_DRAWN, []);
+  var noRepeat = load(LS_NOREPEAT, true);
+  var soundOn = true, busy = false, audioCtx = null;
+
+  function load(key, def){
+    try{ var v = JSON.parse(localStorage.getItem(key)); return v === null ? def : v; }
+    catch(e){ return def; }
+  }
+  function save(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
+
+  /* 黄金角色相：名单中每个名字颜色都不同，且相邻差异最大 */
+  function colorOf(i){
+    var h = Math.round((20 + i * 137.508) % 360);
+    var h2 = (h + 48) % 360;
+    return {
+      h: h,
+      c1: 'hsl(' + h + ',100%,76%)',
+      c2: 'hsl(' + h2 + ',95%,64%)',
+      glow: 'hsla(' + h + ',100%,65%,.62)',
+      border: 'hsla(' + h + ',100%,72%,.45)',
+      bg: 'hsla(' + h + ',90%,55%,.14)',
+      solid: 'hsl(' + h + ',95%,70%)'
+    };
+  }
+  function colorForName(n){
+    var i = names.indexOf(n);
+    return colorOf(i < 0 ? 0 : i);
+  }
+  function applyResultStyle(n){
+    var c = colorForName(n), r = $('result');
+    r.style.setProperty('--c1', c.c1);
+    r.style.setProperty('--c2', c.c2);
+    r.style.setProperty('--glow', c.glow);
+    r.style.setProperty('--border', c.border);
+    r.style.setProperty('--bg', c.bg);
+    return c;
+  }
+
+  /* 背景星空 */
+  var stars = [], nebula = 0;
+  function initStars(){
+    stars = [];
+    var count = Math.min(260, Math.floor(W * H / 5200));
+    for(var i = 0; i < count; i++){
+      stars.push({
+        x: Math.random() * W, y: Math.random() * H,
+        r: Math.random() * 1.5 + .3,
+        a: Math.random() * .6 + .25,
+        sp: Math.random() * 1.4 + .5,
+        ph: Math.random() * Math.PI * 2
+      });
+    }
+  }
+  function resize(){
+    W = window.innerWidth; H = window.innerHeight;
+    [sky, fx].forEach(function(c){ c.width = W * DPR; c.height = H * DPR; c.style.width = W + 'px'; c.style.height = H + 'px'; });
+    sctx.setTransform(DPR,0,0,DPR,0,0);
+    fctx.setTransform(DPR,0,0,DPR,0,0);
+    initStars();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  /* 前景特效状态 */
+  var meteor = null, particles = [], rings = [], beams = [], flashV = 0, shake = 0, t0 = 0, phase = 'idle';
+
+  function spawnBurst(cx, cy, color){
+    flashV = .92; shake = 14;
+    for(var k = 0; k < 4; k++){
+      rings.push({x:cx,y:cy,r:10,max:Math.max(W,H)*(.45+k*.16),a:.95-k*.14,w:3-k*.5,color: k%2 ? color.c1 : '#ffd06b'});
+    }
+    beams.push({x:cx,y:cy,life:1.6,age:0,color:color.c1});
+    var n = 170;
+    for(var i = 0; i < n; i++){
+      var ang = Math.random() * Math.PI * 2, sp = Math.random() * 11 + 2;
+      var gold = Math.random() < .55;
+      particles.push({
+        x: cx, y: cy,
+        vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 1.5,
+        r: Math.random() * 3.2 + 1,
+        life: 1, decay: Math.random() * .012 + .006,
+        color: gold ? (Math.random() < .5 ? '#ffe9a8' : '#ffc35c') : (Math.random() < .5 ? color.c1 : color.c2),
+        grav: .055, spark: Math.random() < .25
+      });
+    }
+    for(var j = 0; j < 30; j++){
+      particles.push({
+        x: cx + (Math.random()-.5) * 60, y: cy + (Math.random()-.5) * 60,
+        vx: (Math.random()-.5) * 2, vy: -(Math.random() * 5 + 2),
+        r: Math.random() * 2 + 1.2, life: 1, decay: .008,
+        color: '#fff7db', grav: -.012, spark: true
+      });
+    }
+  }
+
+  function drawFrame(now){
+    /* 背景 */
+    var g = sctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#070a1c'); g.addColorStop(.55,'#0d0b26'); g.addColorStop(1,'#04050f');
+    sctx.fillStyle = g; sctx.fillRect(0,0,W,H);
+
+    nebula += .0018;
+    var cx = W * .5, cy = H * .45;
+    var rad = sctx.createRadialGradient(cx,cy,10,cx,cy,Math.max(W,H)*.55);
+    var pulse = .5 + .5 * Math.sin(nebula * 2);
+    rad.addColorStop(0,'rgba(96,80,190,' + (.14 + pulse*.06) + ')');
+    rad.addColorStop(.5,'rgba(60,44,130,.08)');
+    rad.addColorStop(1,'rgba(0,0,0,0)');
+    sctx.fillStyle = rad; sctx.fillRect(0,0,W,H);
+
+    for(var i=0;i<stars.length;i++){
+      var s = stars[i];
+      var a = s.a * (.55 + .45 * Math.sin(now*.001*s.sp + s.ph));
+      sctx.fillStyle = 'rgba(255,246,224,' + a.toFixed(3) + ')';
+      sctx.beginPath(); sctx.arc(s.x,s.y,s.r,0,Math.PI*2); sctx.fill();
+    }
+
+    /* 前景 */
+    fctx.clearRect(0,0,W,H);
+    fctx.save();
+    if(shake > .3){
+      fctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+      shake *= .88;
+    }
+
+    if(flashV > .01){
+      fctx.fillStyle = 'rgba(255,250,230,' + flashV.toFixed(3) + ')';
+      fctx.fillRect(-20,-20,W+40,H+40);
+      flashV *= .86;
+    }
+
+    for(var b = beams.length-1; b >= 0; b--){
+      var bm = beams[b]; bm.age += .016;
+      var p = bm.age / bm.life;
+      if(p >= 1){ beams.splice(b,1); continue; }
+      var alpha = Math.sin(p * Math.PI) * .55;
+      var bw = Math.max(W,H) * .16 * (1 - p*.55);
+      var lg = fctx.createLinearGradient(bm.x-bw,0,bm.x+bw,0);
+      lg.addColorStop(0,'rgba(255,210,110,0)');
+      lg.addColorStop(.5,'rgba(255,240,190,' + alpha.toFixed(3) + ')');
+      lg.addColorStop(1,'rgba(255,210,110,0)');
+      fctx.fillStyle = lg; fctx.fillRect(bm.x-bw,0,bw*2,H);
+      /* 放射光线 */
+      fctx.save(); fctx.translate(bm.x,bm.y); fctx.rotate(p*.35);
+      for(var s2=0;s2<16;s2++){
+        fctx.rotate(Math.PI/8);
+        var rg = fctx.createLinearGradient(0,0,0,Math.max(W,H));
+        rg.addColorStop(0,'rgba(255,235,175,' + (alpha*.7).toFixed(3) + ')');
+        rg.addColorStop(1,'rgba(255,210,110,0)');
+        fctx.fillStyle = rg;
+        fctx.beginPath(); fctx.moveTo(-6,0); fctx.lineTo(6,0); fctx.lineTo(30,Math.max(W,H)); fctx.lineTo(-30,Math.max(W,H));
+        fctx.closePath(); fctx.fill();
+      }
+      fctx.restore();
+    }
+
+    for(var r = rings.length-1; r >= 0; r--){
+      var ring = rings[r];
+      ring.r += (ring.max - ring.r) * .085 + 4;
+      ring.a *= .955;
+      if(ring.a < .02 || ring.r > ring.max){ rings.splice(r,1); continue; }
+      fctx.strokeStyle = ring.color;
+      fctx.globalAlpha = ring.a;
+      fctx.lineWidth = ring.w;
+      fctx.shadowColor = ring.color; fctx.shadowBlur = 18;
+      fctx.beginPath(); fctx.arc(ring.x,ring.y,ring.r,0,Math.PI*2); fctx.stroke();
+      fctx.shadowBlur = 0; fctx.globalAlpha = 1;
+    }
+
+    if(meteor){
+      var m = meteor, t = Math.min(1,(now - m.start) / m.dur);
+      var ease = t*t*(3-2*t);
+      var x = m.x0 + (m.x1 - m.x0) * ease;
+      var y = m.y0 + (m.y1 - m.y0) * ease;
+      var tailX = m.x0 + (m.x1 - m.x0) * Math.max(0, ease - .24);
+      var tailY = m.y0 + (m.y1 - m.y0) * Math.max(0, ease - .24);
+      var mg = fctx.createLinearGradient(tailX,tailY,x,y);
+      mg.addColorStop(0,'rgba(255,200,100,0)');
+      mg.addColorStop(.6,'rgba(255,220,140,.65)');
+      mg.addColorStop(1,'rgba(255,255,240,1)');
+      fctx.strokeStyle = mg; fctx.lineWidth = 7; fctx.lineCap = 'round';
+      fctx.shadowColor = '#ffd06b'; fctx.shadowBlur = 28;
+      fctx.beginPath(); fctx.moveTo(tailX,tailY); fctx.lineTo(x,y); fctx.stroke();
+      fctx.fillStyle = '#fffdf2';
+      fctx.beginPath(); fctx.arc(x,y,7,0,Math.PI*2); fctx.fill();
+      fctx.shadowBlur = 0;
+      if(t >= 1){
+        var c = colorForName(m.name);
+        spawnBurst(W/2, H*.44, c);
+        meteor = null;
+        reveal(m.name);
+      }
+    }
+
+    for(var p = particles.length-1; p >= 0; p--){
+      var q = particles[p];
+      q.x += q.vx; q.y += q.vy; q.vy += q.grav; q.vx *= .988; q.vy *= .988;
+      q.life -= q.decay;
+      if(q.life <= 0){ particles.splice(p,1); continue; }
+      fctx.globalAlpha = Math.max(0,q.life);
+      fctx.fillStyle = q.color;
+      fctx.shadowColor = q.color; fctx.shadowBlur = q.spark ? 14 : 6;
+      if(q.spark){
+        fctx.save(); fctx.translate(q.x,q.y); fctx.rotate(now*.004);
+        fctx.beginPath();
+        for(var k=0;k<4;k++){
+          fctx.rotate(Math.PI/2);
+          fctx.moveTo(0,0); fctx.lineTo(-q.r*.35,-q.r*.35); fctx.lineTo(0,-q.r*3.2); fctx.lineTo(q.r*.35,-q.r*.35);
+        }
+        fctx.closePath(); fctx.fill(); fctx.restore();
+      }else{
+        fctx.beginPath(); fctx.arc(q.x,q.y,q.r,0,Math.PI*2); fctx.fill();
+      }
+      fctx.shadowBlur = 0; fctx.globalAlpha = 1;
+    }
+    fctx.restore();
+    requestAnimationFrame(drawFrame);
+  }
+  requestAnimationFrame(drawFrame);
+
+  /* 音效（Web Audio 合成，无外部资源） */
+  function ac(){
+    if(!audioCtx){ try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ return null; } }
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+  function tone(freq, dur, type, vol, delay, slideTo){
+    if(!soundOn) return;
+    var c = ac(); if(!c) return;
+    var o = c.createOscillator(), g = c.createGain(), st = c.currentTime + (delay||0);
+    o.type = type || 'sine'; o.frequency.setValueAtTime(freq, st);
+    if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, st + dur);
+    g.gain.setValueAtTime(.0001, st);
+    g.gain.exponentialRampToValueAtTime(vol || .12, st + .02);
+    g.gain.exponentialRampToValueAtTime(.0001, st + dur);
+    o.connect(g); g.connect(c.destination); o.start(st); o.stop(st + dur + .02);
+  }
+  function playWhoosh(){ tone(220, .85, 'sawtooth', .04, 0, 1400); tone(440, .8, 'sine', .03, 0, 2200); }
+  function playBurst(){
+    tone(110, .55, 'triangle', .18, 0, 55);
+    [523.25, 659.25, 783.99, 1046.5].forEach(function(f,i){ tone(f, 1.1, 'sine', .09, i*.055); });
+    tone(1568, 1.4, 'triangle', .05, .22);
+  }
+
+  function renderDrawn(){
+    var bar = $('drawnBar'); bar.replaceChildren();
+    if(!drawn.length){ bar.textContent = '还没有点过名'; return; }
+    var label = document.createElement('span'); label.textContent = '已点 ' + drawn.length + ' 人：';
+    bar.appendChild(label);
+    drawn.forEach(function(n){
+      var c = colorForName(n), el = document.createElement('span');
+      el.className = 'pill'; el.textContent = n;
+      el.style.setProperty('--c1',c.c1); el.style.setProperty('--bg',c.bg);
+      el.style.setProperty('--border',c.border); el.style.setProperty('--glow',c.glow);
+      bar.appendChild(el);
+    });
+  }
+
+  function reveal(name){
+    var c = applyResultStyle(name);
+    $('nameText').textContent = name;
+    $('nameTag').textContent = '被点到了！';
+    document.body.classList.remove('drawing');
+    document.body.classList.add('revealed');
+    busy = false;
+    $('drawBtn').disabled = false;
+    $('drawBtn').textContent = '✦ 再点一个';
+    playBurst();
+    if(drawn.indexOf(name) < 0){ drawn.push(name); save(LS_DRAWN, drawn); }
+    renderDrawn();
+  }
+
+  function pick(){
+    if(busy) return;
+    var pool = names.filter(function(n){ return !noRepeat || drawn.indexOf(n) < 0; });
+    if(!pool.length){
+      $('result').style.opacity = '';
+      document.body.classList.remove('revealed');
+      $('hint').textContent = '名单已点完，点「清空已点」重新开始';
+      $('hint').style.opacity = '1';
+      $('drawBtn').disabled = true;
+      return;
+    }
+    var name = pool[Math.floor(Math.random() * pool.length)];
+    busy = true;
+    document.body.classList.remove('revealed');
+    document.body.classList.add('drawing');
+    $('drawBtn').disabled = true;
+    $('drawBtn').textContent = '祈愿中…';
+    $('hint').style.opacity = '0';
+    applyResultStyle(name);
+    meteor = {
+      name: name, start: performance.now(), dur: 950,
+      x0: W * .92, y0: -60, x1: W * .5, y1: H * .44
+    };
+    playWhoosh();
+  }
+
+  function openDrawer(){ $('drawer').classList.add('open'); $('mask').classList.add('open'); }
+  function closeDrawer(){ $('drawer').classList.remove('open'); $('mask').classList.remove('open'); }
+
+  $('drawBtn').addEventListener('click', pick);
+  $('resetBtn').addEventListener('click', function(){
+    drawn = []; save(LS_DRAWN, drawn); renderDrawn();
+    document.body.classList.remove('revealed','drawing');
+    $('hint').textContent = '点击「开始点名」，静候星光降临';
+    $('hint').style.opacity = '1';
+    $('drawBtn').disabled = false; $('drawBtn').textContent = '✦ 开始点名';
+  });
+  $('listBtn').addEventListener('click', function(){
+    $('namesInput').value = names.join('\n');
+    $('noRepeat').checked = noRepeat;
+    openDrawer();
+  });
+  $('closeBtn').addEventListener('click', closeDrawer);
+  $('mask').addEventListener('click', closeDrawer);
+  $('soundBtn').addEventListener('click', function(){
+    soundOn = !soundOn;
+    $('soundBtn').textContent = soundOn ? '🔊 音效' : '🔇 静音';
+  });
+  $('saveBtn').addEventListener('click', function(){
+    var arr = $('namesInput').value.split(/\r?\n/).map(function(s){ return s.trim(); }).filter(Boolean);
+    if(!arr.length){ alert('名单不能为空'); return; }
+    names = arr; save(LS_NAMES, names);
+    noRepeat = $('noRepeat').checked; save(LS_NOREPEAT, noRepeat);
+    drawn = drawn.filter(function(n){ return names.indexOf(n) >= 0; });
+    save(LS_DRAWN, drawn);
+    renderDrawn(); closeDrawer();
+    document.body.classList.remove('revealed');
+    $('hint').textContent = '已保存 ' + names.length + ' 个名字，点击开始点名';
+    $('hint').style.opacity = '1';
+    $('drawBtn').disabled = false; $('drawBtn').textContent = '✦ 开始点名';
+  });
+
+  renderDrawn();
+})();
+</script>
+</body>
+</html>
