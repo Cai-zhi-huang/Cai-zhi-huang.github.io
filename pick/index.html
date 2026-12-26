@@ -3,258 +3,365 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>祈愿 · 点名 | CZH 的小站</title>
+<title>祈愿 · CZH 的小站</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;overflow:hidden}
   body{
-    background:#060817;color:#f7f2e6;
+    background:#080a1c;color:#f7f1e3;
     font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
     user-select:none;-webkit-user-select:none;position:relative;
   }
   #sky{position:fixed;inset:0;z-index:0}
   .vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
-    background:radial-gradient(ellipse at 50% 46%,transparent 26%,rgba(3,4,12,.78) 100%)}
+    background:radial-gradient(ellipse at 50% 42%,transparent 32%,rgba(4,5,14,.72) 100%)}
   #fx{position:fixed;inset:0;z-index:5;pointer-events:none}
-  .flash{position:fixed;inset:0;z-index:6;pointer-events:none;background:#fff;opacity:0}
 
-  .ui{position:relative;z-index:10;height:100dvh;display:flex;flex-direction:column;align-items:center;
-    background:linear-gradient(180deg,rgba(8,10,28,.55),transparent 18%,transparent 72%,rgba(6,7,20,.88))}
+  .ico{width:1em;height:1em;display:inline-block;vertical-align:middle;flex:none}
+  .sprite{position:absolute;width:0;height:0;overflow:hidden}
 
-  /* 顶部祈愿标题栏（原神风格） */
-  header{width:min(1180px,96vw);display:flex;align-items:flex-start;justify-content:space-between;
-    padding:18px 6px 0;gap:12px}
-  .brand{display:flex;flex-direction:column;gap:2px}
-  .brand .title{
-    font-family:"Songti SC","STSong","SimSun",serif;
-    font-size:clamp(19px,3vw,26px);font-weight:700;letter-spacing:.24em;
-    background:linear-gradient(180deg,#fff8df 0%,#ffe4a3 52%,#d9a44e 100%);
+  /* ============ 祈愿主界面 ============ */
+  .wish-home{position:relative;z-index:10;height:100dvh;display:flex;flex-direction:column;
+    transition:opacity .35s ease}
+  body.drawing .wish-home{opacity:0;pointer-events:none}
+
+  .wish-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
+    padding:18px clamp(16px,3vw,34px) 0}
+  .wish-heading{display:flex;flex-direction:column;gap:3px}
+  .wish-heading .row{display:flex;align-items:center;gap:10px}
+  .wish-heading .title{font-family:"Songti SC","STSong","SimSun",serif;font-size:clamp(26px,4vw,36px);
+    font-weight:700;letter-spacing:.16em;line-height:1;
+    background:linear-gradient(180deg,#fff9e8 0%,#ffe7b0 48%,#d7a659 100%);
     -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
-    filter:drop-shadow(0 2px 10px rgba(255,198,92,.35))}
-  .brand .sub{font-size:10px;letter-spacing:.42em;color:#c6b79a;opacity:.82}
-  .tools{display:flex;gap:8px;align-items:center;padding-top:4px}
-  .chip{border:1px solid rgba(232,196,124,.34);background:rgba(16,18,40,.66);color:#f1e3c6;
-    padding:8px 13px;border-radius:4px;font:600 12px/1 system-ui,"Microsoft YaHei",sans-serif;
-    letter-spacing:.06em;cursor:pointer;backdrop-filter:blur(8px);transition:.18s;position:relative}
-  .chip::before,.chip::after{content:"";position:absolute;width:5px;height:5px;border:1px solid rgba(240,205,132,.6);transform:rotate(45deg)}
-  .chip::before{left:-3px;top:-3px}.chip::after{right:-3px;bottom:-3px}
-  .chip:hover{border-color:#ffd98a;background:rgba(58,48,78,.85);color:#fff}
+    filter:drop-shadow(0 2px 12px rgba(255,198,92,.4))}
+  .wish-heading .mark{font-size:clamp(18px,3vw,24px);color:#ffe4a6;text-shadow:0 0 16px rgba(255,200,96,.9)}
+  .wish-heading .pool-name{font-size:12px;letter-spacing:.32em;color:#c8b48d;padding-left:34px}
 
-  /* 中央舞台 */
-  .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    width:100%;padding:0 14px;position:relative;overflow:hidden}
-  .wings{position:absolute;top:50%;width:min(36vw,300px);height:min(36vw,300px);
-    transform:translateY(-54%);pointer-events:none;opacity:.55;
-    background:radial-gradient(ellipse at 60% 50%,rgba(255,214,130,.22),transparent 68%);
-    filter:blur(2px);transition:opacity .5s,transform .6s}
-  .wings.l{left:max(-40px,calc(50% - 360px));transform:translateY(-54%) scaleX(1)}
-  .wings.r{right:max(-40px,calc(50% - 360px));transform:translateY(-54%) scaleX(-1)}
-  .wings::before{content:"";position:absolute;inset:12% 22%;
-    border:1px solid rgba(255,215,135,.3);border-radius:60% 10% 60% 10%;
-    transform:rotate(-24deg);box-shadow:0 0 24px rgba(255,200,100,.14)}
-  .wings::after{content:"";position:absolute;inset:24% 30%;
-    border:1px solid rgba(198,176,255,.26);border-radius:50% 10% 50% 10%;transform:rotate(-24deg)}
-  body.revealed .wings{opacity:.9;transform:translateY(-54%) scale(1.22)}
-  body.revealed .wings.r{transform:translateY(-54%) scaleX(-1) scale(1.22)}
+  .wish-res{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+  .res-pill{display:flex;align-items:center;gap:7px;height:34px;padding:0 14px 0 8px;border-radius:999px;
+    background:rgba(10,13,32,.66);border:1px solid rgba(246,214,146,.36);
+    color:#fff2d2;font-weight:700;font-size:13px;letter-spacing:.04em;backdrop-filter:blur(8px)}
+  .res-pill .ico{font-size:22px}
+  .res-pill small{font-size:10px;font-weight:600;color:#c9b482;letter-spacing:.1em;margin-left:2px}
+  .top-btn{height:34px;padding:0 15px;border-radius:999px;cursor:pointer;
+    border:1px solid rgba(246,214,146,.4);background:rgba(10,13,32,.66);color:#f2e3c4;
+    font:600 12px/1 system-ui,"Microsoft YaHei",sans-serif;letter-spacing:.1em;
+    backdrop-filter:blur(8px);transition:.18s}
+  .top-btn:hover{border-color:#ffd98d;background:rgba(56,44,74,.86);color:#fff}
 
-  /* 待机祈愿法阵 */
-  .sigil{position:relative;width:min(330px,74vw);height:min(330px,74vw);
-    display:flex;align-items:center;justify-content:center;transition:opacity .4s,transform .55s}
-  .sigil .ring{position:absolute;inset:0;border-radius:50%;
-    border:1px solid rgba(255,216,138,.48);
-    box-shadow:0 0 30px rgba(255,196,92,.2),inset 0 0 30px rgba(255,196,92,.12)}
-  .sigil .ring.r2{inset:9%;border-style:dashed;border-color:rgba(196,174,255,.6);animation:spin 30s linear infinite}
-  .sigil .ring.r3{inset:20%;border:1px solid rgba(255,232,168,.8);animation:spinR 22s linear infinite}
-  .sigil .ring.r4{inset:33%;border-color:rgba(255,255,255,.4);animation:spin 14s linear infinite}
-  .sigil .rune{position:absolute;inset:-8%;border-radius:50%;
-    background:conic-gradient(from 0deg,transparent 0 7%,rgba(255,216,138,.34) 8%,transparent 10% 23%,
-      rgba(196,174,255,.26) 24%,transparent 26% 48%,rgba(255,216,138,.28) 49%,transparent 51% 73%,
-      rgba(196,174,255,.26) 74%,transparent 76%);
-    -webkit-mask:radial-gradient(circle,transparent 62%,#000 63%);mask:radial-gradient(circle,transparent 62%,#000 63%);
-    animation:spin 38s linear infinite}
-  .sigil .diamond{position:absolute;width:74%;height:74%;border:1px solid rgba(255,220,150,.28);
-    transform:rotate(45deg);animation:spinR 46s linear infinite}
-  .sigil .core{width:24%;height:24%;transform:rotate(45deg);border-radius:6px;
-    background:linear-gradient(135deg,rgba(255,245,208,.95),rgba(255,184,88,.42));
-    box-shadow:0 0 48px rgba(255,208,107,.72),inset 0 0 14px rgba(255,255,255,.7);
-    animation:breathe 3.2s ease-in-out infinite}
-  .sigil .fourstar{position:absolute;font-size:38px;color:#fff6d6;
-    text-shadow:0 0 22px rgba(255,214,120,.95)}
+  /* 中央卡池舞台 */
+  .pool-stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;
+    padding:6px 18px;overflow:hidden}
+  .pool-aura{position:absolute;width:min(640px,116vw);aspect-ratio:1;border-radius:50%;
+    background:
+      radial-gradient(circle,rgba(255,228,160,.2) 0%,rgba(140,110,230,.16) 34%,transparent 66%);
+    filter:blur(4px);animation:auraPulse 6s ease-in-out infinite;pointer-events:none}
+  @keyframes auraPulse{0%,100%{transform:scale(.96);opacity:.85}50%{transform:scale(1.06);opacity:1}}
+
+  .pool-ring{position:absolute;border-radius:50%;pointer-events:none}
+  .pool-ring.r1{width:min(520px,96vw);aspect-ratio:1;border:1px solid rgba(255,220,146,.28);
+    box-shadow:0 0 40px rgba(255,196,92,.12),inset 0 0 40px rgba(255,196,92,.08);animation:spin 70s linear infinite}
+  .pool-ring.r2{width:min(430px,80vw);aspect-ratio:1;border:1px dashed rgba(190,170,255,.34);animation:spinR 52s linear infinite}
+  .pool-ring.r3{width:min(340px,64vw);aspect-ratio:1;border:1px solid rgba(255,232,168,.42);animation:spin 38s linear infinite}
+  .pool-ring.r3::before{content:"";position:absolute;inset:-4px;border-radius:50%;
+    background:conic-gradient(from 0deg,transparent 0 10%,rgba(255,216,138,.5) 12%,transparent 14% 38%,
+      rgba(190,170,255,.45) 40%,transparent 42% 66%,rgba(255,216,138,.42) 68%,transparent 70% 94%,rgba(190,170,255,.4) 96%,transparent 98%);
+    -webkit-mask:radial-gradient(circle,transparent 68%,#000 69.2%);mask:radial-gradient(circle,transparent 68%,#000 69.2%)}
+  .pool-ring.r4{width:min(210px,42vw);aspect-ratio:1;border:1px solid rgba(255,255,255,.22);animation:spinR 26s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
   @keyframes spinR{to{transform:rotate(-360deg)}}
-  @keyframes breathe{0%,100%{opacity:.78;transform:rotate(45deg) scale(.92)}50%{opacity:1;transform:rotate(45deg) scale(1.12)}}
-  body.drawing .sigil{animation:charge .92s ease-in forwards}
-  @keyframes charge{to{opacity:0;transform:scale(1.55) rotate(40deg)}}
-  body.revealed .sigil,body.revealed .hint{opacity:0;pointer-events:none}
 
-  .hint{margin-top:26px;font-family:"Songti SC","STSong",serif;
-    font-size:14px;letter-spacing:.3em;color:#cfc3aa;text-align:center;transition:opacity .3s}
-  body.drawing .hint,body.revealed .hint{opacity:0}
+  .pool-core{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px;
+    text-align:center;padding:20px 16px;max-width:min(560px,86vw)}
+  .pool-core .bigstar{font-size:clamp(62px,12vw,104px);line-height:1;color:#fff7dd;
+    text-shadow:0 0 26px rgba(255,214,130,.95),0 0 70px rgba(255,190,90,.6);
+    animation:floatStar 3.6s ease-in-out infinite}
+  @keyframes floatStar{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-10px) scale(1.07)}}
+  .pool-core .pool-sub{font-size:11px;letter-spacing:.56em;text-indent:.56em;color:#cdbb96;opacity:.9}
+  .pool-core .pool-title{font-family:"Songti SC","STSong","SimSun",serif;font-size:clamp(24px,4.6vw,38px);
+    font-weight:700;letter-spacing:.2em;color:#fff7e4;
+    text-shadow:0 2px 18px rgba(255,200,100,.5),0 0 46px rgba(150,120,255,.35)}
+  .pool-core .pool-desc{font-size:12px;color:#bfb3cf;letter-spacing:.1em;line-height:1.8;max-width:380px}
 
-  /* 五星出货结果页 */
-  .result{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    opacity:0;pointer-events:none;transform:scale(.9);transition:opacity .5s,transform .65s cubic-bezier(.16,1,.3,1)}
-  body.revealed .result{opacity:1;transform:scale(1);pointer-events:auto}
-  .result .bigstar{font-size:42px;line-height:1;margin-bottom:8px;color:var(--c1);
-    text-shadow:0 0 26px var(--glow);animation:floatStar 3.4s ease-in-out infinite}
-  @keyframes floatStar{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.12)}}
-  .result .stars{font-size:19px;letter-spacing:.42em;text-indent:.42em;margin-bottom:16px;
-    color:#ffdf8e;text-shadow:0 0 18px rgba(255,198,86,.95)}
-  .wish-card{position:relative;width:min(340px,82vw);padding:34px 24px 30px;
-    border:1px solid var(--border);border-radius:6px;
-    background:
-      radial-gradient(ellipse at 50% 20%,var(--bg),transparent 70%),
-      linear-gradient(180deg,rgba(24,24,52,.9),rgba(10,11,28,.94));
-    box-shadow:0 0 60px var(--glow),inset 0 0 30px var(--bg),0 20px 60px rgba(0,0,0,.6);
-    backdrop-filter:blur(10px);overflow:hidden}
-  .wish-card::before{content:"";position:absolute;inset:7px;border:1px solid var(--border);
-    opacity:.65;pointer-events:none}
-  .wish-card .corner{position:absolute;width:18px;height:18px;border:2px solid var(--c1);opacity:.9}
-  .wish-card .tl{left:7px;top:7px;border-right:none;border-bottom:none}
-  .wish-card .tr{right:7px;top:7px;border-left:none;border-bottom:none}
-  .wish-card .bl{left:7px;bottom:7px;border-right:none;border-top:none}
-  .wish-card .br{right:7px;bottom:7px;border-left:none;border-top:none}
-  .wish-card .emblem{width:96px;height:96px;margin:0 auto 18px;border-radius:50%;
-    display:flex;align-items:center;justify-content:center;font-size:52px;color:#fff9e9;
-    background:radial-gradient(circle,var(--glow),transparent 72%);
-    border:1px solid var(--border);box-shadow:0 0 42px var(--glow);
-    animation:emblemPulse 3s ease-in-out infinite}
-  @keyframes emblemPulse{0%,100%{transform:scale(.96);filter:brightness(1)}50%{transform:scale(1.05);filter:brightness(1.25)}}
-  .result .name{
-    font-family:"Songti SC","STSong","SimSun",serif;
-    font-size:clamp(38px,9vw,64px);font-weight:700;line-height:1.25;letter-spacing:.08em;
-    padding:0 8px;text-align:center;word-break:break-all;
-    background:linear-gradient(115deg,var(--c1),#fff 44%,var(--c2) 78%);
-    background-size:180% 100%;
+  .pool-info{position:absolute;left:clamp(14px,3vw,36px);bottom:8px;display:flex;flex-direction:column;gap:6px;
+    font-size:11px;color:#b6a98e;letter-spacing:.12em;z-index:3}
+  .pool-info b{color:#ffe2a8;font-weight:700}
+  .pool-right{position:absolute;right:clamp(14px,3vw,36px);bottom:8px;display:flex;gap:8px;z-index:3}
+
+  /* 底部按钮区 */
+  .wish-bottom{padding:4px 16px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px}
+  .wish-buttons{display:flex;gap:clamp(14px,3vw,30px);justify-content:center;flex-wrap:wrap}
+  .wish-btn{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;
+    min-width:clamp(150px,30vw,215px);padding:12px 30px 11px;
+    border:1px solid #f8dd9d;border-radius:10px;color:#47320f;
+    background:linear-gradient(180deg,#fffbf0 0%,#f6e7c6 55%,#dfc18a 100%);
+    box-shadow:0 0 0 1px rgba(255,238,186,.45),0 10px 34px rgba(255,194,90,.32),inset 0 1px 0 #fff;
+    transition:transform .17s ease,box-shadow .17s ease,filter .17s ease}
+  .wish-btn::before,.wish-btn::after{content:"✦";position:absolute;top:50%;transform:translateY(-50%);
+    font-size:10px;color:#a9792c;opacity:.9}
+  .wish-btn::before{left:12px}.wish-btn::after{right:12px}
+  .wish-btn:hover{transform:translateY(-2px);filter:brightness(1.05);box-shadow:0 0 0 1px rgba(255,238,186,.6),0 14px 42px rgba(255,194,90,.5),inset 0 1px 0 #fff}
+  .wish-btn:active{transform:translateY(0) scale(.98)}
+  .wish-btn:disabled{opacity:.48;cursor:wait;filter:grayscale(.3);transform:none}
+  .wish-btn .m{font-family:"Songti SC","STSong","SimSun",serif;font-size:17px;font-weight:700;letter-spacing:.14em;line-height:1.1}
+  .wish-btn .c{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#7b5f2c;letter-spacing:.06em}
+  .wish-btn .c .ico{font-size:15px}
+
+  .wish-foot{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center}
+  .wish-foot button{border:none;background:none;cursor:pointer;color:#b9ac93;font:600 11px/1 system-ui,"Microsoft YaHei",sans-serif;
+    letter-spacing:.16em;padding:5px 4px;border-bottom:1px solid transparent;transition:.16s}
+  .wish-foot button:hover{color:#ffe0a2;border-bottom-color:rgba(255,224,162,.6)}
+  .wish-foot .dot{color:#5c5470}
+
+  /* ============ 抽卡演出层 ============ */
+  .cine{position:fixed;inset:0;z-index:8;pointer-events:none;opacity:0;transition:opacity .25s}
+  body.drawing .cine{opacity:1}
+  .flash{position:fixed;inset:0;z-index:9;pointer-events:none;background:#fff;opacity:0}
+
+  /* ============ 祈愿结果页 ============ */
+  .result-page{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;
+    background:radial-gradient(ellipse at 50% 36%,rgba(52,40,92,.94),rgba(7,8,20,.985) 70%);
+    opacity:0;pointer-events:none;transition:opacity .45s ease}
+  body.result-open .result-page{opacity:1;pointer-events:auto}
+  .result-top{display:flex;justify-content:space-between;align-items:center;gap:12px;
+    padding:16px clamp(16px,3vw,32px) 8px}
+  .result-top .rt{display:flex;align-items:center;gap:10px}
+  .result-top .rt .bar{width:3px;height:22px;border-radius:2px;background:linear-gradient(180deg,#ffe7ae,#c9953e)}
+  .result-top .rt h2{font-family:"Songti SC","STSong","SimSun",serif;font-size:clamp(19px,3vw,25px);
+    font-weight:700;letter-spacing:.2em;color:#fff4d8;text-shadow:0 0 18px rgba(255,200,100,.35)}
+  .result-top .count{font-size:12px;color:#c9ba9b;letter-spacing:.14em}
+  .result-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;
+    gap:12px;padding:6px 12px 14px;scrollbar-width:thin}
+  .result-list::-webkit-scrollbar{width:6px}
+  .result-list::-webkit-scrollbar-thumb{background:rgba(255,220,150,.28);border-radius:3px}
+
+  .wish-card{position:relative;width:min(760px,94vw);min-height:clamp(116px,20vh,164px);
+    display:flex;align-items:center;gap:16px;padding:16px clamp(16px,3vw,28px);
+    border:1px solid var(--border);border-radius:8px;overflow:hidden;
+    background:linear-gradient(104deg,rgba(15,14,34,.96) 26%,var(--bg) 100%);
+    box-shadow:0 10px 40px rgba(0,0,0,.5),inset 0 0 36px var(--bg);
+    opacity:0;transform:translateY(26px) scale(.97);
+    animation:cardIn .62s cubic-bezier(.16,1,.3,1) forwards;animation-delay:var(--d,0s)}
+  @keyframes cardIn{to{opacity:1;transform:translateY(0) scale(1)}}
+  .wish-card::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.16) 48%,transparent 62%);
+    transform:translateX(-60%);animation:cardSheen 2.6s ease-in-out infinite;animation-delay:calc(var(--d,0s) + .5s)}
+  @keyframes cardSheen{0%{transform:translateX(-70%)}55%,100%{transform:translateX(120%)}}
+  .wish-card .line{position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--c1),transparent)}
+  .wish-card .wrc-info{position:relative;z-index:2;display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
+  .wish-card .stars{font-size:clamp(13px,2vw,16px);letter-spacing:.3em;color:#ffdf8c;
+    text-shadow:0 0 12px rgba(255,200,90,.9);white-space:nowrap}
+  .wish-card .wrc-name{font-family:"Songti SC","STSong","SimSun",serif;font-weight:700;
+    font-size:clamp(28px,5.6vw,48px);line-height:1.15;letter-spacing:.08em;word-break:break-all;
+    background:linear-gradient(110deg,var(--c1),#fff 45%,var(--c2) 82%);background-size:180% 100%;
     -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
-    filter:drop-shadow(0 0 16px var(--glow)) drop-shadow(0 3px 14px rgba(0,0,0,.85));
-    animation:shimmerName 4s ease-in-out infinite}
+    filter:drop-shadow(0 0 14px var(--glow)) drop-shadow(0 3px 12px rgba(0,0,0,.8));
+    animation:shimmerName 3.6s ease-in-out infinite;width:fit-content;max-width:100%}
   @keyframes shimmerName{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-  .result .label{margin-top:12px;font-size:11px;letter-spacing:.38em;text-indent:.38em;
-    color:#e2d7bf;opacity:.9}
-  .result .tag{margin-top:18px;padding:7px 22px;border-radius:3px;font-size:13px;letter-spacing:.18em;
-    border:1px solid var(--border);background:var(--bg);color:var(--c1);
-    box-shadow:0 0 24px var(--glow);backdrop-filter:blur(6px)}
+  .wish-card .wrc-sub{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.22em;color:#d8cbb1}
+  .wish-card .wrc-sub .badge{padding:3px 9px;border-radius:999px;border:1px solid var(--border);
+    background:var(--bg);color:var(--c1);font-weight:700;letter-spacing:.1em}
+  .wish-card .emblem{position:relative;z-index:2;flex:none;width:clamp(78px,15vh,120px);aspect-ratio:1;
+    display:flex;align-items:center;justify-content:center;border-radius:50%;
+    border:1px solid var(--border);font-size:clamp(42px,9vh,72px);color:#fff8e8;
+    background:radial-gradient(circle,var(--glow) 0%,rgba(20,16,40,.2) 68%,transparent 78%);
+    text-shadow:0 0 22px var(--c1);box-shadow:0 0 38px var(--glow),inset 0 0 22px var(--bg);
+    animation:emblemSpin 9s linear infinite}
+  .wish-card .emblem::before{content:"";position:absolute;inset:-6px;border-radius:50%;
+    border:1px dashed var(--border);opacity:.7}
+  @keyframes emblemSpin{to{transform:rotate(360deg)}}
 
-  /* 底部操作区（原神祈愿按钮样式） */
-  footer{width:min(1180px,96vw);display:flex;flex-direction:column;align-items:center;padding:6px 0 14px}
-  .actions{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
-  .btn{cursor:pointer;font:700 15px/1 "Songti SC","STSong","Microsoft YaHei",serif;
-    letter-spacing:.16em;transition:transform .18s,box-shadow .18s,filter .18s}
-  .btn-main{position:relative;border:1px solid #ffe3a2;border-radius:5px;padding:14px 46px;
-    color:#33240c;background:linear-gradient(180deg,#fff9e6 0%,#f8e2ad 55%,#e1b864 100%);
-    box-shadow:0 0 0 1px rgba(255,231,166,.45),0 8px 34px rgba(255,196,92,.36),inset 0 1px 0 #fff}
-  .btn-main::before,.btn-main::after{content:"✦";position:absolute;top:50%;transform:translateY(-50%);
-    font-size:11px;color:#b5832d}
-  .btn-main::before{left:14px}.btn-main::after{right:14px}
-  .btn-main:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 12px 42px rgba(255,196,92,.55)}
-  .btn-main:disabled{opacity:.5;cursor:wait;transform:none}
-  .btn-sub{border:1px solid rgba(232,196,124,.42);border-radius:5px;padding:14px 22px;
-    color:#efe2c8;background:rgba(16,18,40,.72);backdrop-filter:blur(8px);font-size:13px}
-  .btn-sub:hover{border-color:#ffd98a;background:rgba(58,48,78,.85)}
-  .divider{width:min(620px,90vw);height:1px;margin:14px 0 10px;
-    background:linear-gradient(90deg,transparent,rgba(240,205,132,.45),transparent)}
-  .drawnbar{width:min(1100px,94vw);min-height:38px;display:flex;gap:7px;flex-wrap:wrap;
-    justify-content:center;align-items:center;font-size:12px;color:#b9ad96}
-  .pill{padding:5px 11px;border-radius:3px;font-weight:600;border:1px solid var(--border);
-    background:var(--bg);color:var(--c1);text-shadow:0 0 10px var(--glow)}
+  .result-bottom{display:flex;flex-direction:column;align-items:center;gap:9px;padding:8px 16px calc(14px + env(safe-area-inset-bottom))}
+  .result-bottom .tap{font-size:11px;letter-spacing:.3em;color:#b7aa93;animation:tapPulse 2.4s ease-in-out infinite}
+  @keyframes tapPulse{0%,100%{opacity:.45}50%{opacity:1}}
+  .result-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+  .rbtn{cursor:pointer;padding:11px 26px;border-radius:9px;font:700 14px/1 "Songti SC","STSong","Microsoft YaHei",serif;
+    letter-spacing:.14em;transition:.17s}
+  .rbtn.gold{border:1px solid #f8dd9d;color:#47320f;background:linear-gradient(180deg,#fffbf0,#f2e0b8 60%,#d9ba82);
+    box-shadow:0 8px 30px rgba(255,194,90,.34),inset 0 1px 0 #fff}
+  .rbtn.gold:hover{transform:translateY(-2px);filter:brightness(1.05)}
+  .rbtn.ghost{border:1px solid rgba(246,214,146,.42);color:#f0e2c6;background:rgba(16,15,36,.7)}
+  .rbtn.ghost:hover{border-color:#ffd98d;background:rgba(50,40,74,.86)}
 
-  /* 名单抽屉 */
-  .drawer{position:fixed;z-index:30;right:0;top:0;bottom:0;width:min(420px,94vw);
-    background:rgba(12,14,30,.97);border-left:1px solid rgba(240,205,132,.32);
-    backdrop-filter:blur(18px);box-shadow:-16px 0 60px rgba(0,0,0,.55);
+  /* ============ 抽屉 / 弹窗 ============ */
+  .drawer{position:fixed;z-index:30;right:0;top:0;bottom:0;width:min(430px,94vw);
+    background:rgba(11,13,30,.97);border-left:1px solid rgba(246,214,146,.34);
+    backdrop-filter:blur(18px);box-shadow:-16px 0 60px rgba(0,0,0,.6);
     transform:translateX(105%);transition:transform .32s cubic-bezier(.16,1,.3,1);
     display:flex;flex-direction:column;padding:22px}
   .drawer.open{transform:translateX(0)}
-  .drawer h2{font-family:"Songti SC","STSong",serif;font-size:18px;letter-spacing:.18em;margin-bottom:6px;color:#ffe0a3}
-  .drawer .tip{font-size:12px;color:#a8a0b8;line-height:1.7;margin-bottom:14px}
-  .drawer textarea{flex:1;min-height:200px;resize:none;padding:12px;border-radius:6px;
+  .drawer .dhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .drawer h2{font-family:"Songti SC","STSong",serif;font-size:18px;letter-spacing:.16em;color:#ffe3a8}
+  .drawer .x{border:none;background:none;color:#b8ab92;font-size:20px;cursor:pointer;line-height:1;padding:2px 6px}
+  .drawer .x:hover{color:#ffe0a2}
+  .drawer .tip{font-size:12px;color:#a8a0b8;line-height:1.8;margin-bottom:12px}
+  .drawer textarea{flex:1;min-height:180px;resize:none;padding:12px;border-radius:6px;
     background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#f3efff;
     font:14px/1.8 system-ui,"Microsoft YaHei",sans-serif;outline:none}
   .drawer textarea:focus{border-color:#ffd06b}
-  .drawer .row{display:flex;align-items:center;gap:10px;margin:14px 0;font-size:13px;color:#cfc7e6;cursor:pointer}
+  .drawer .row{display:flex;align-items:center;gap:10px;margin:14px 0;font-size:13px;color:#d6cde8;cursor:pointer}
   .drawer .row input{accent-color:#ffd06b;width:16px;height:16px}
   .drawer .btns{display:flex;gap:10px;margin-top:8px}
-  .drawer .btns button{flex:1;padding:11px;border-radius:5px;border:none;cursor:pointer;font-weight:700;font-size:13px}
+  .drawer .btns button{flex:1;padding:11px;border-radius:6px;border:none;cursor:pointer;font-weight:700;font-size:13px}
   .save{background:linear-gradient(180deg,#fff6d6,#e6bd68);color:#2b1b00}
   .close{background:rgba(255,255,255,.08);color:#e6e0f5;border:1px solid rgba(255,255,255,.16)!important}
-  .mask{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .28s}
+  .record-list{flex:1;overflow-y:auto;display:flex;flex-wrap:wrap;gap:7px;align-content:flex-start;padding:4px 0}
+  .record-list .empty{font-size:12px;color:#9a93b4}
+  .pill{padding:5px 11px;border-radius:4px;font-size:12px;font-weight:600;border:1px solid var(--border);
+    background:var(--bg);color:var(--c1);text-shadow:0 0 10px var(--glow)}
+  .detail-body{flex:1;overflow-y:auto;font-size:13px;line-height:1.9;color:#d9d0e6}
+  .detail-body h3{font-size:13px;color:#ffe0a3;letter-spacing:.12em;margin:14px 0 4px}
+  .detail-body h3:first-child{margin-top:0}
+  .detail-body p{color:#bdb3cf}
+  .mask{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.62);opacity:0;pointer-events:none;transition:opacity .28s}
   .mask.open{opacity:1;pointer-events:auto}
-  @media(max-width:600px){
-    .brand .sub{letter-spacing:.25em}.chip{padding:7px 9px;font-size:11px}
-    .btn-main{padding:13px 34px;font-size:14px}.btn-sub{padding:13px 14px}
-    .wings{opacity:.3}.result .stars{font-size:16px}
-    .wish-card{padding:26px 18px 24px}.wish-card .emblem{width:78px;height:78px;font-size:42px}
+
+  @media(max-width:640px){
+    .wish-top{padding-top:14px}
+    .wish-heading .pool-name{padding-left:30px;font-size:11px}
+    .res-pill{height:30px;padding:0 10px 0 6px;font-size:12px}
+    .res-pill small{display:none}
+    .top-btn{height:30px;padding:0 10px;font-size:11px}
+    .pool-info{display:none}
+    .wish-btn{min-width:140px;padding:10px 20px 9px}
+    .wish-btn .m{font-size:15px}
+    .wish-card{gap:10px;padding:12px 14px;min-height:100px}
+    .wish-foot{gap:8px}
   }
 </style>
 </head>
 <body>
+
+<svg class="sprite" aria-hidden="true">
+  <symbol id="ico-fate" viewBox="0 0 32 32">
+    <defs>
+      <radialGradient id="fateG" cx="36%" cy="30%" r="78%">
+        <stop offset="0" stop-color="#fff7dc"/>
+        <stop offset=".42" stop-color="#9fb4ff"/>
+        <stop offset=".8" stop-color="#5a63c9"/>
+        <stop offset="1" stop-color="#2c2c74"/>
+      </radialGradient>
+    </defs>
+    <circle cx="16" cy="16" r="12.5" fill="url(#fateG)" stroke="#f3d58e" stroke-width="1.3"/>
+    <path d="M16 6.4l2.35 7.25L25.6 16l-7.25 2.35L16 25.6l-2.35-7.25L6.4 16l7.25-2.35z" fill="#fff4cf"/>
+    <circle cx="16" cy="16" r="2.1" fill="#fffdf4"/>
+  </symbol>
+</svg>
+
 <canvas id="sky"></canvas>
 <div class="vignette"></div>
 <canvas id="fx"></canvas>
-<div class="flash" id="flash"></div>
+<div class="cine"><div class="flash" id="flash"></div></div>
 
-<div class="ui">
-  <header>
-    <div class="brand">
-      <div class="title">✦ 祈愿 · 点名</div>
-      <div class="sub">WISH OF NAMES</div>
+<!-- ================= 祈愿主界面 ================= -->
+<div class="wish-home" id="wishHome">
+  <header class="wish-top">
+    <div class="wish-heading">
+      <div class="row"><span class="mark">✦</span><span class="title">祈愿</span></div>
+      <div class="pool-name">星与诗的祈愿 · 点名之约</div>
     </div>
-    <div class="tools">
-      <button class="chip" id="soundBtn" type="button">🔊 音效</button>
-      <button class="chip" id="listBtn" type="button">名单设置</button>
+    <div class="wish-res">
+      <div class="res-pill" title="剩余可祈愿人数">
+        <svg class="ico"><use href="#ico-fate"/></svg>
+        <span id="fateCount">10</span><small>纠缠之缘</small>
+      </div>
+      <button class="top-btn" id="recordBtn" type="button">祈愿记录</button>
+      <button class="top-btn" id="detailBtn" type="button">详情</button>
     </div>
   </header>
 
-  <main class="stage">
-    <div class="wings l" aria-hidden="true"></div>
-    <div class="wings r" aria-hidden="true"></div>
-    <div class="sigil" id="sigil" aria-hidden="true">
-      <div class="rune"></div>
-      <div class="ring"></div>
-      <div class="ring r2"></div>
-      <div class="ring r3"></div>
-      <div class="ring r4"></div>
-      <div class="diamond"></div>
-      <div class="core"></div>
-      <div class="fourstar">✦</div>
-    </div>
-    <div class="hint" id="hint">点击「祈愿一次」，静候星光降临</div>
-
-    <div class="result" id="result">
+  <main class="pool-stage">
+    <div class="pool-aura"></div>
+    <div class="pool-ring r1"></div>
+    <div class="pool-ring r2"></div>
+    <div class="pool-ring r3"></div>
+    <div class="pool-ring r4"></div>
+    <div class="pool-core">
       <div class="bigstar">✦</div>
-      <div class="stars">✦ ✦ ✦ ✦ ✦</div>
-      <div class="wish-card">
-        <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
-        <div class="emblem">✦</div>
-        <div class="name" id="nameText"></div>
-        <div class="label">祈愿达成 · 本次点到</div>
-        <div class="tag" id="nameTag">上台吧！</div>
-      </div>
+      <div class="pool-sub">WISH</div>
+      <h1 class="pool-title">星与诗的祈愿</h1>
+      <p class="pool-desc">向星穹许愿，从名单中祈愿命中之人。每位被祈愿者将获得独一无二的星辉颜色。</p>
     </div>
+    <div class="pool-info">
+      <div>名单人数 <b id="nameCount">10</b> 人</div>
+      <div>已祈愿 <b id="drawnCount">0</b> 人</div>
+    </div>
+    <div class="pool-right"></div>
   </main>
 
-  <footer>
-    <div class="actions">
-      <button class="btn btn-main" id="drawBtn" type="button">祈愿一次</button>
-      <button class="btn btn-sub" id="backBtn" type="button" style="display:none">收起结果</button>
-      <button class="btn btn-sub" id="resetBtn" type="button">清空已点</button>
+  <footer class="wish-bottom">
+    <div class="wish-buttons">
+      <button class="wish-btn" id="draw1" type="button">
+        <span class="m">祈愿 1 次</span>
+        <span class="c"><svg class="ico"><use href="#ico-fate"/></svg> 纠缠之缘 ×1</span>
+      </button>
+      <button class="wish-btn" id="draw10" type="button">
+        <span class="m">祈愿 10 次</span>
+        <span class="c"><svg class="ico"><use href="#ico-fate"/></svg> 纠缠之缘 ×10</span>
+      </button>
     </div>
-    <div class="divider"></div>
-    <div class="drawnbar" id="drawnBar"></div>
+    <div class="wish-foot">
+      <button id="listBtn" type="button">名单设置</button>
+      <span class="dot">·</span>
+      <button id="soundBtn" type="button">音效 · 开</button>
+      <span class="dot">·</span>
+      <button id="resetBtn" type="button">清空记录</button>
+    </div>
   </footer>
 </div>
 
+<!-- ================= 祈愿结果页 ================= -->
+<div class="result-page" id="resultPage">
+  <div class="result-top">
+    <div class="rt"><span class="bar"></span><h2>祈愿结果</h2></div>
+    <div class="count" id="resultCount"></div>
+  </div>
+  <div class="result-list" id="resultList"></div>
+  <div class="result-bottom">
+    <div class="tap">— 点击空白处继续 —</div>
+    <div class="result-actions">
+      <button class="rbtn gold" id="againBtn" type="button">再祈愿一次</button>
+      <button class="rbtn ghost" id="backBtn" type="button">返回祈愿</button>
+    </div>
+  </div>
+</div>
+
+<!-- 抽屉：名单设置 -->
 <div class="mask" id="mask"></div>
 <aside class="drawer" id="drawer">
-  <h2>名单设置</h2>
-  <p class="tip">每行一个名字，自动保存本机。每个名字会按名单顺序分配一种专属颜色，互不重复。</p>
+  <div class="dhead"><h2>名单设置</h2><button class="x" id="closeBtn" type="button">✕</button></div>
+  <p class="tip">每行一个名字，自动保存在本机。每个名字按名单顺序分配一种专属星辉颜色，互不重复。</p>
   <textarea id="namesInput" spellcheck="false" placeholder="一行一个名字&#10;例如：&#10;张三&#10;李四&#10;王五"></textarea>
-  <label class="row"><input type="checkbox" id="noRepeat" checked> 不重复点名（点过的跳过）</label>
+  <label class="row"><input type="checkbox" id="noRepeat" checked> 不重复祈愿（已祈愿者跳过）</label>
   <div class="btns">
     <button class="save" id="saveBtn" type="button">保存名单</button>
-    <button class="close" id="closeBtn" type="button">关闭</button>
+    <button class="close" id="closeBtn2" type="button">关闭</button>
   </div>
+</aside>
+
+<!-- 抽屉：祈愿记录 -->
+<aside class="drawer" id="recordDrawer">
+  <div class="dhead"><h2>祈愿记录</h2><button class="x" id="recordClose" type="button">✕</button></div>
+  <p class="tip" id="recordTip">已祈愿的人会记录在这里。</p>
+  <div class="record-list" id="recordList"></div>
+</aside>
+
+<!-- 抽屉：详情 -->
+<aside class="drawer" id="detailDrawer">
+  <div class="dhead"><h2>祈愿详情</h2><button class="x" id="detailClose" type="button">✕</button></div>
+  <div class="detail-body">
+    <h3>「星与诗的祈愿」规则</h3>
+    <p>本祈愿使用你设置的课堂点名名单作为星盘，祈愿将从中随机选中一人（或十人）。</p>
+    <h3>祈愿次数</h3>
+    <p>「祈愿 1 次」消耗 1 点纠缠之缘，选中 1 人；「祈愿 10 次」消耗 10 点，最多选中 10 人。开启不重复祈愿时，剩余人数不足 10 人则最多抽取剩余全部。</p>
+    <h3>专属星辉</h3>
+    <p>名单中的每位名字都会按顺序获得一枚独一无二的星辉色相（黄金角分配），相邻名字颜色差异最大。同一名字每次祈愿颜色保持一致。</p>
+    <h3>祈愿记录</h3>
+    <p>祈愿结果自动保存在本机浏览器，可在「祈愿记录」查看，「清空记录」可重置全部已祈愿者。</p>
+    <h3>音效与名单</h3>
+    <p>所有星光音效均为本机实时合成，无外部资源。名单与设置同样保存在本机。</p>
+  </div>
+  <div class="btns" style="margin-top:12px"><button class="save" id="detailOk" type="button">知道了</button></div>
 </aside>
 
 <script>
@@ -270,6 +377,7 @@
   var drawn = load(LS_DRAWN, []);
   var noRepeat = load(LS_NOREPEAT, true);
   var soundOn = true, busy = false, audioCtx = null;
+  var lastCount = 1;
 
   function load(key, def){
     try{ var v = JSON.parse(localStorage.getItem(key)); return v === null ? def : v; }
@@ -287,29 +395,26 @@
       c2: 'hsl(' + h2 + ',95%,64%)',
       glow: 'hsla(' + h + ',100%,65%,.62)',
       border: 'hsla(' + h + ',100%,72%,.45)',
-      bg: 'hsla(' + h + ',90%,55%,.14)',
-      solid: 'hsl(' + h + ',95%,70%)'
+      bg: 'hsla(' + h + ',90%,55%,.14)'
     };
   }
   function colorForName(n){
     var i = names.indexOf(n);
     return colorOf(i < 0 ? 0 : i);
   }
-  function applyResultStyle(n){
-    var c = colorForName(n), r = $('result');
-    r.style.setProperty('--c1', c.c1);
-    r.style.setProperty('--c2', c.c2);
-    r.style.setProperty('--glow', c.glow);
-    r.style.setProperty('--border', c.border);
-    r.style.setProperty('--bg', c.bg);
-    return c;
+  function styleVars(el, c){
+    el.style.setProperty('--c1', c.c1);
+    el.style.setProperty('--c2', c.c2);
+    el.style.setProperty('--glow', c.glow);
+    el.style.setProperty('--border', c.border);
+    el.style.setProperty('--bg', c.bg);
   }
 
-  /* 背景星空 + 飘落星尘 */
+  /* ================= 背景星空 ================= */
   var stars = [], dust = [], nebula = 0;
   function initStars(){
     stars = []; dust = [];
-    var count = Math.min(280, Math.floor(W * H / 4800));
+    var count = Math.min(300, Math.floor(W * H / 4600));
     for(var i = 0; i < count; i++){
       stars.push({
         x: Math.random() * W, y: Math.random() * H,
@@ -319,10 +424,10 @@
         ph: Math.random() * Math.PI * 2
       });
     }
-    for(var j = 0; j < 42; j++){
+    for(var j = 0; j < 46; j++){
       dust.push({
         x: Math.random() * W, y: Math.random() * H,
-        r: Math.random() * 1.7 + .5,
+        r: Math.random() * 1.8 + .5,
         vy: Math.random() * .35 + .12,
         vx: (Math.random() - .5) * .2,
         a: Math.random() * .45 + .15,
@@ -340,31 +445,40 @@
   window.addEventListener('resize', resize);
   resize();
 
-  /* 前景特效状态 */
+  /* ================= 前景演出状态 ================= */
   var meteor = null, particles = [], rings = [], beams = [], flashV = 0, shake = 0;
+  var warpActive = false, warpStart = 0, warpDur = 750;
+  var warpLines = [];
+  for(var wi = 0; wi < 80; wi++){
+    warpLines.push({ a: Math.random() * Math.PI * 2, sp: Math.random() * 1.6 + .7, off: Math.random(), w: Math.random() * 1.6 + .6 });
+  }
+  var pendingResults = null;
 
-  function spawnBurst(cx, cy, color){
-    flashV = .92; shake = 14;
+  function spawnBurst(cx, cy, colors){
+    flashV = .95; shake = 16;
     for(var k = 0; k < 4; k++){
-      rings.push({x:cx,y:cy,r:10,max:Math.max(W,H)*(.45+k*.16),a:.95-k*.14,w:3-k*.5,color: k%2 ? color.c1 : '#ffd06b'});
+      rings.push({x:cx,y:cy,r:10,max:Math.max(W,H)*(.45+k*.16),a:.95-k*.14,w:3-k*.5,
+        color: k % 2 ? colors[0] : '#ffd473'});
     }
-    beams.push({x:cx,y:cy,life:1.6,age:0,color:color.c1});
-    var n = 170;
+    beams.push({x:cx,y:cy,life:1.7,age:0,color:colors[0]});
+    beams.push({x:cx,y:cy,life:1.3,age:0,color:'#ffe9b8'});
+    var n = 190;
     for(var i = 0; i < n; i++){
       var ang = Math.random() * Math.PI * 2, sp = Math.random() * 11 + 2;
       var gold = Math.random() < .55;
+      var c = colors[Math.floor(Math.random() * colors.length)];
       particles.push({
         x: cx, y: cy,
         vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 1.5,
         r: Math.random() * 3.2 + 1,
         life: 1, decay: Math.random() * .012 + .006,
-        color: gold ? (Math.random() < .5 ? '#ffe9a8' : '#ffc35c') : (Math.random() < .5 ? color.c1 : color.c2),
-        grav: .055, spark: Math.random() < .25
+        color: gold ? (Math.random() < .5 ? '#ffe9a8' : '#ffc35c') : c,
+        grav: .055, spark: Math.random() < .28
       });
     }
-    for(var j = 0; j < 30; j++){
+    for(var j = 0; j < 34; j++){
       particles.push({
-        x: cx + (Math.random()-.5) * 60, y: cy + (Math.random()-.5) * 60,
+        x: cx + (Math.random()-.5) * 70, y: cy + (Math.random()-.5) * 70,
         vx: (Math.random()-.5) * 2, vy: -(Math.random() * 5 + 2),
         r: Math.random() * 2 + 1.2, life: 1, decay: .008,
         color: '#fff7db', grav: -.012, spark: true
@@ -373,26 +487,26 @@
   }
 
   function drawFrame(now){
-    /* 背景：原神祈愿夜空 */
+    /* 背景 */
     var g = sctx.createLinearGradient(0,0,0,H);
-    g.addColorStop(0,'#070b22'); g.addColorStop(.5,'#141034'); g.addColorStop(1,'#060715');
+    g.addColorStop(0,'#0a0e28'); g.addColorStop(.45,'#1b1440'); g.addColorStop(1,'#070814');
     sctx.fillStyle = g; sctx.fillRect(0,0,W,H);
 
     nebula += .0016;
-    var cx = W * .5, cy = H * .44;
-    var rad = sctx.createRadialGradient(cx,cy,10,cx,cy,Math.max(W,H)*.58);
+    var cx = W * .5, cy = H * .43;
+    var rad = sctx.createRadialGradient(cx,cy,10,cx,cy,Math.max(W,H)*.6);
     var pulse = .5 + .5 * Math.sin(nebula * 2);
-    rad.addColorStop(0,'rgba(120,92,205,' + (.16 + pulse*.06) + ')');
-    rad.addColorStop(.45,'rgba(72,52,150,.09)');
+    rad.addColorStop(0,'rgba(126,96,214,' + (.18 + pulse*.07) + ')');
+    rad.addColorStop(.45,'rgba(74,54,156,.1)');
     rad.addColorStop(1,'rgba(0,0,0,0)');
     sctx.fillStyle = rad; sctx.fillRect(0,0,W,H);
 
-    /* 底部暖金光晕 */
     var gold = sctx.createRadialGradient(W*.5,H*1.02,10,W*.5,H*1.02,Math.max(W,H)*.55);
-    gold.addColorStop(0,'rgba(255,190,96,.16)');
+    gold.addColorStop(0,'rgba(255,190,96,.17)');
     gold.addColorStop(1,'rgba(255,190,96,0)');
     sctx.fillStyle = gold; sctx.fillRect(0,0,W,H);
 
+    var speed = warpActive ? 2.2 : 1;
     for(var i=0;i<stars.length;i++){
       var s = stars[i];
       var a = s.a * (.55 + .45 * Math.sin(now*.001*s.sp + s.ph));
@@ -401,7 +515,7 @@
     }
     for(var j=0;j<dust.length;j++){
       var d = dust[j];
-      d.y += d.vy; d.x += d.vx + Math.sin(now*.0007 + d.ph)*.12;
+      d.y += d.vy * speed; d.x += d.vx + Math.sin(now*.0007 + d.ph)*.12;
       if(d.y > H + 5){ d.y = -5; d.x = Math.random() * W; }
       sctx.fillStyle = 'rgba(255,222,150,' + (d.a * (.6+.4*Math.sin(now*.002+d.ph))).toFixed(3) + ')';
       sctx.beginPath(); sctx.arc(d.x,d.y,d.r,0,Math.PI*2); sctx.fill();
@@ -410,6 +524,37 @@
     /* 前景 */
     fctx.clearRect(0,0,W,H);
     fctx.save();
+
+    if(warpActive){
+      var wt = Math.min(1, (now - warpStart) / warpDur);
+      var fade = Math.min(1, wt * 1.5);
+      var fcx = W * .5, fcy = H * .43;
+      fctx.save();
+      fctx.translate(fcx, fcy);
+      for(var k2 = 0; k2 < warpLines.length; k2++){
+        var wl = warpLines[k2];
+        var dist = ((now * .0011 * wl.sp + wl.off) % 1);
+        var r1 = dist * dist * Math.max(W, H) * .95;
+        var r2 = r1 + 26 + dist * 240;
+        fctx.strokeStyle = 'rgba(255,242,204,' + (fade * dist * .85).toFixed(3) + ')';
+        fctx.lineWidth = wl.w + dist * 1.4;
+        fctx.beginPath();
+        fctx.moveTo(Math.cos(wl.a) * r1, Math.sin(wl.a) * r1);
+        fctx.lineTo(Math.cos(wl.a) * r2, Math.sin(wl.a) * r2);
+        fctx.stroke();
+      }
+      var wg = fctx.createRadialGradient(0,0,4,0,0,Math.max(W,H)*.42*(0.4+wt*.6));
+      wg.addColorStop(0,'rgba(255,246,220,' + (.4*fade).toFixed(3) + ')');
+      wg.addColorStop(.5,'rgba(170,140,255,' + (.2*fade).toFixed(3) + ')');
+      wg.addColorStop(1,'rgba(0,0,0,0)');
+      fctx.fillStyle = wg; fctx.beginPath(); fctx.arc(0,0,Math.max(W,H),0,Math.PI*2); fctx.fill();
+      fctx.restore();
+      if(wt >= 1){
+        warpActive = false;
+        launchMeteor();
+      }
+    }
+
     if(shake > .3){
       fctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
       shake *= .88;
@@ -459,12 +604,12 @@
       var ease = t*t*(3-2*t);
       var x = m.x0 + (m.x1 - m.x0) * ease;
       var y = m.y0 + (m.y1 - m.y0) * ease;
-      var tailX = m.x0 + (m.x1 - m.x0) * Math.max(0, ease - .24);
-      var tailY = m.y0 + (m.y1 - m.y0) * Math.max(0, ease - .24);
+      var tailX = m.x0 + (m.x1 - m.x0) * Math.max(0, ease - .26);
+      var tailY = m.y0 + (m.y1 - m.y0) * Math.max(0, ease - .26);
       var mg = fctx.createLinearGradient(tailX,tailY,x,y);
       mg.addColorStop(0,'rgba(255,200,100,0)');
-      mg.addColorStop(.6,'rgba(255,220,140,.65)');
-      mg.addColorStop(1,'rgba(255,255,240,1)');
+      mg.addColorStop(.55,'rgba(255,220,140,.68)');
+      mg.addColorStop(1,'rgba(255,255,242,1)');
       fctx.strokeStyle = mg; fctx.lineWidth = 7; fctx.lineCap = 'round';
       fctx.shadowColor = '#ffd06b'; fctx.shadowBlur = 28;
       fctx.beginPath(); fctx.moveTo(tailX,tailY); fctx.lineTo(x,y); fctx.stroke();
@@ -472,24 +617,22 @@
       fctx.beginPath(); fctx.arc(x,y,7,0,Math.PI*2); fctx.fill();
       fctx.shadowBlur = 0;
       if(t >= 1){
-        var c = colorForName(m.name);
-        spawnBurst(W/2, H*.44, c);
         meteor = null;
-        reveal(m.name);
+        burstThenResult();
       }
     }
-    for(var p = particles.length-1; p >= 0; p--){
-      var q = particles[p];
+    for(var p2 = particles.length-1; p2 >= 0; p2--){
+      var q = particles[p2];
       q.x += q.vx; q.y += q.vy; q.vy += q.grav; q.vx *= .988; q.vy *= .988;
       q.life -= q.decay;
-      if(q.life <= 0){ particles.splice(p,1); continue; }
+      if(q.life <= 0){ particles.splice(p2,1); continue; }
       fctx.globalAlpha = Math.max(0,q.life);
       fctx.fillStyle = q.color;
       fctx.shadowColor = q.color; fctx.shadowBlur = q.spark ? 14 : 6;
       if(q.spark){
         fctx.save(); fctx.translate(q.x,q.y); fctx.rotate(now*.004);
         fctx.beginPath();
-        for(var k=0;k<4;k++){
+        for(var k3=0;k3<4;k3++){
           fctx.rotate(Math.PI/2);
           fctx.moveTo(0,0); fctx.lineTo(-q.r*.35,-q.r*.35); fctx.lineTo(0,-q.r*3.2); fctx.lineTo(q.r*.35,-q.r*.35);
         }
@@ -504,7 +647,7 @@
   }
   requestAnimationFrame(drawFrame);
 
-  /* 音效（Web Audio 合成，无外部资源） */
+  /* ================= 音效 ================= */
   function ac(){
     if(!audioCtx){ try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ return null; } }
     if(audioCtx.state === 'suspended') audioCtx.resume();
@@ -521,94 +664,169 @@
     g.gain.exponentialRampToValueAtTime(.0001, st + dur);
     o.connect(g); g.connect(c.destination); o.start(st); o.stop(st + dur + .02);
   }
-  function playWhoosh(){ tone(220, .85, 'sawtooth', .04, 0, 1400); tone(440, .8, 'sine', .03, 0, 2200); }
+  function playWarp(){ tone(180, .75, 'sawtooth', .035, 0, 1600); tone(520, .7, 'sine', .03, 0, 2600); }
+  function playWhoosh(){ tone(240, .8, 'sawtooth', .04, 0, 1400); tone(480, .75, 'sine', .03, 0, 2200); }
   function playBurst(){
     tone(110, .55, 'triangle', .18, 0, 55);
     [523.25, 659.25, 783.99, 1046.5].forEach(function(f,i){ tone(f, 1.1, 'sine', .09, i*.055); });
     tone(1568, 1.4, 'triangle', .05, .22);
   }
 
-  function renderDrawn(){
-    var bar = $('drawnBar'); bar.replaceChildren();
-    if(!drawn.length){ bar.textContent = '祈愿记录 · 还没有点过名'; return; }
-    var label = document.createElement('span'); label.textContent = '已点 ' + drawn.length + ' 人：';
-    bar.appendChild(label);
+  /* ================= 主界面数据刷新 ================= */
+  function remainingPool(){
+    return names.filter(function(n){ return !noRepeat || drawn.indexOf(n) < 0; });
+  }
+  function fateLeft(){
+    if(!noRepeat) return Infinity;
+    return remainingPool().length;
+  }
+  function renderCounts(){
+    var left = fateLeft();
+    $('fateCount').textContent = (left === Infinity) ? '∞' : left;
+    $('nameCount').textContent = names.length;
+    $('drawnCount').textContent = drawn.filter(function(n){ return names.indexOf(n) >= 0; }).length;
+  }
+  function renderRecord(){
+    var box = $('recordList'); box.replaceChildren();
+    if(!drawn.length){
+      var e = document.createElement('div'); e.className = 'empty';
+      e.textContent = '还没有祈愿记录'; box.appendChild(e);
+      $('recordTip').textContent = '已祈愿的人会记录在这里。';
+      return;
+    }
+    $('recordTip').textContent = '已祈愿 ' + drawn.length + ' 人（按祈愿顺序）。';
     drawn.forEach(function(n){
       var c = colorForName(n), el = document.createElement('span');
       el.className = 'pill'; el.textContent = n;
-      el.style.setProperty('--c1',c.c1); el.style.setProperty('--bg',c.bg);
-      el.style.setProperty('--border',c.border); el.style.setProperty('--glow',c.glow);
-      bar.appendChild(el);
+      styleVars(el, c);
+      box.appendChild(el);
     });
   }
 
-  function reveal(name){
-    var c = applyResultStyle(name);
-    $('nameText').textContent = name;
-    $('nameTag').textContent = '被点到了！';
-    document.body.classList.remove('drawing');
-    document.body.classList.add('revealed');
-    $('backBtn').style.display = '';
-    busy = false;
-    $('drawBtn').disabled = false;
-    $('drawBtn').textContent = '再祈愿一次';
-    playBurst();
-    if(drawn.indexOf(name) < 0){ drawn.push(name); save(LS_DRAWN, drawn); }
-    renderDrawn();
-  }
-  function backToIdle(){
-    document.body.classList.remove('revealed','drawing');
-    $('backBtn').style.display = 'none';
-    $('hint').textContent = '点击「祈愿一次」，静候星光降临';
-    $('hint').style.opacity = '1';
+  /* ================= 祈愿流程 ================= */
+  function launchMeteor(){
+    playWhoosh();
+    meteor = {
+      start: performance.now(), dur: 880,
+      x0: W * .92, y0: -60, x1: W * .5, y1: H * .43
+    };
   }
 
-  function pick(){
+  function burstThenResult(){
+    var cs = ['#ffd473', '#ffe9b8'];
+    if(pendingResults && pendingResults.length){
+      cs.unshift(colorForName(pendingResults[0]).c1);
+    }
+    spawnBurst(W * .5, H * .43, cs);
+    playBurst();
+    setTimeout(function(){
+      showResult(pendingResults || []);
+    }, 520);
+  }
+
+  function startDraw(count){
     if(busy) return;
-    var pool = names.filter(function(n){ return !noRepeat || drawn.indexOf(n) < 0; });
+    var pool = remainingPool();
     if(!pool.length){
-      backToIdle();
-      $('hint').textContent = '名单已点完，点「清空已点」重新开始';
-      $('hint').style.opacity = '1';
-      $('drawBtn').disabled = true;
+      alert('名单已全部祈愿完，请在「祈愿记录」或设置中清空记录后再来。');
       return;
     }
-    var name = pool[Math.floor(Math.random() * pool.length)];
+    var take = Math.min(count, pool.length);
+    lastCount = count;
+    // 洗牌抽取
+    var copy = pool.slice();
+    for(var i = copy.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1)), t = copy[i]; copy[i] = copy[j]; copy[j] = t;
+    }
+    var picked = copy.slice(0, take);
+    pendingResults = picked;
+
     busy = true;
-    document.body.classList.remove('revealed');
+    closeAllDrawers();
+    document.body.classList.remove('result-open');
     document.body.classList.add('drawing');
-    $('backBtn').style.display = 'none';
-    $('drawBtn').disabled = true;
-    $('drawBtn').textContent = '祈愿中…';
-    $('hint').style.opacity = '0';
-    applyResultStyle(name);
-    meteor = {
-      name: name, start: performance.now(), dur: 950,
-      x0: W * .92, y0: -60, x1: W * .5, y1: H * .44
-    };
-    playWhoosh();
+    $('draw1').disabled = true;
+    $('draw10').disabled = true;
+
+    // 开始星空穿梭
+    warpActive = true;
+    warpStart = performance.now();
+    playWarp();
   }
 
-  function openDrawer(){ $('drawer').classList.add('open'); $('mask').classList.add('open'); }
-  function closeDrawer(){ $('drawer').classList.remove('open'); $('mask').classList.remove('open'); }
+  function showResult(picked){
+    var list = $('resultList'); list.replaceChildren();
+    $('resultCount').textContent = picked.length > 1 ? ('本次祈愿 · ' + picked.length + ' 人') : '本次祈愿 · 1 人';
+    picked.forEach(function(name, idx){
+      var c = colorForName(name);
+      var card = document.createElement('article');
+      card.className = 'wish-card';
+      styleVars(card, c);
+      card.style.setProperty('--d', (idx * 0.09) + 's');
 
-  $('drawBtn').addEventListener('click', pick);
-  $('backBtn').addEventListener('click', backToIdle);
-  $('resetBtn').addEventListener('click', function(){
-    drawn = []; save(LS_DRAWN, drawn); renderDrawn();
-    backToIdle();
-    $('drawBtn').disabled = false; $('drawBtn').textContent = '祈愿一次';
+      var line = document.createElement('i'); line.className = 'line'; card.appendChild(line);
+
+      var info = document.createElement('div'); info.className = 'wrc-info';
+      var stars = document.createElement('div'); stars.className = 'stars'; stars.textContent = '✦ ✦ ✦ ✦ ✦';
+      var nm = document.createElement('div'); nm.className = 'wrc-name'; nm.textContent = name;
+      var sub = document.createElement('div'); sub.className = 'wrc-sub';
+      var badge = document.createElement('span'); badge.className = 'badge'; badge.textContent = '祈愿达成';
+      var txt = document.createElement('span'); txt.textContent = '专属星辉 · 五星';
+      sub.appendChild(badge); sub.appendChild(txt);
+      info.appendChild(stars); info.appendChild(nm); info.appendChild(sub);
+
+      var emblem = document.createElement('div'); emblem.className = 'emblem'; emblem.textContent = '✦';
+
+      card.appendChild(info); card.appendChild(emblem);
+      list.appendChild(card);
+
+      if(drawn.indexOf(name) < 0){ drawn.push(name); }
+    });
+    save(LS_DRAWN, drawn);
+    renderRecord();
+    renderCounts();
+
+    busy = false;
+    $('draw1').disabled = false;
+    $('draw10').disabled = false;
+    document.body.classList.remove('drawing');
+    document.body.classList.add('result-open');
+    list.scrollTop = 0;
+  }
+
+  function closeResult(){
+    if(!document.body.classList.contains('result-open')) return;
+    document.body.classList.remove('result-open');
+  }
+
+  /* ================= 抽屉控制 ================= */
+  function openDrawer(el){
+    closeAllDrawers();
+    el.classList.add('open'); $('mask').classList.add('open');
+  }
+  function closeAllDrawers(){
+    ['drawer', 'recordDrawer', 'detailDrawer'].forEach(function(id){ $(id).classList.remove('open'); });
+    $('mask').classList.remove('open');
+  }
+
+  /* ================= 事件绑定 ================= */
+  $('draw1').addEventListener('click', function(){ startDraw(1); });
+  $('draw10').addEventListener('click', function(){ startDraw(10); });
+
+  $('againBtn').addEventListener('click', function(){
+    var c = lastCount || 1;
+    closeResult();
+    setTimeout(function(){ startDraw(c); }, 220);
   });
+  $('backBtn').addEventListener('click', closeResult);
+  $('resultPage').addEventListener('click', function(e){
+    if(e.target === $('resultPage') || e.target.classList.contains('result-list')) closeResult();
+  });
+
   $('listBtn').addEventListener('click', function(){
     $('namesInput').value = names.join('\n');
     $('noRepeat').checked = noRepeat;
-    openDrawer();
-  });
-  $('closeBtn').addEventListener('click', closeDrawer);
-  $('mask').addEventListener('click', closeDrawer);
-  $('soundBtn').addEventListener('click', function(){
-    soundOn = !soundOn;
-    $('soundBtn').textContent = soundOn ? '🔊 音效' : '🔇 静音';
+    openDrawer($('drawer'));
   });
   $('saveBtn').addEventListener('click', function(){
     var arr = $('namesInput').value.split(/\r?\n/).map(function(s){ return s.trim(); }).filter(Boolean);
@@ -617,13 +835,34 @@
     noRepeat = $('noRepeat').checked; save(LS_NOREPEAT, noRepeat);
     drawn = drawn.filter(function(n){ return names.indexOf(n) >= 0; });
     save(LS_DRAWN, drawn);
-    renderDrawn(); closeDrawer();
-    backToIdle();
-    $('hint').textContent = '已保存 ' + names.length + ' 个名字，点击祈愿一次';
-    $('drawBtn').disabled = false; $('drawBtn').textContent = '祈愿一次';
+    renderCounts(); renderRecord(); closeAllDrawers();
+  });
+  $('closeBtn').addEventListener('click', closeAllDrawers);
+  $('closeBtn2').addEventListener('click', closeAllDrawers);
+  $('recordBtn').addEventListener('click', function(){ renderRecord(); openDrawer($('recordDrawer')); });
+  $('recordClose').addEventListener('click', closeAllDrawers);
+  $('detailBtn').addEventListener('click', function(){ openDrawer($('detailDrawer')); });
+  $('detailClose').addEventListener('click', closeAllDrawers);
+  $('detailOk').addEventListener('click', closeAllDrawers);
+  $('mask').addEventListener('click', closeAllDrawers);
+
+  $('soundBtn').addEventListener('click', function(){
+    soundOn = !soundOn;
+    $('soundBtn').textContent = soundOn ? '音效 · 开' : '音效 · 关';
+  });
+  $('resetBtn').addEventListener('click', function(){
+    if(!drawn.length) return;
+    if(!confirm('确定清空所有祈愿记录吗？')) return;
+    drawn = []; save(LS_DRAWN, drawn);
+    renderCounts(); renderRecord();
   });
 
-  renderDrawn();
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){ closeAllDrawers(); closeResult(); }
+  });
+
+  renderCounts();
+  renderRecord();
 })();
 </script>
 </body>
