@@ -39,10 +39,23 @@
     }
   }
 
+  // WorkBuddy 应用内跳转必须透传 sharecode，否则返回 403「链接不完整」
+  function attachPickLinks() {
+    var m = location.search.match(/[?&](sharecode=[^&#]+)/);
+    var suffix = m ? ('?' + m[1]) : '';
+    var links = document.querySelectorAll('a[href="/pick/"], a[href="/pick"]');
+    for (var i = 0; i < links.length; i++) {
+      if (suffix && links[i].getAttribute('href').indexOf('sharecode=') === -1) {
+        links[i].setAttribute('href', '/pick/' + suffix);
+      }
+    }
+  }
+
   function start() {
     ensureBtn();
-    // Swup 无刷新换页会替换 body，按钮丢失后重建
-    function rebuild() { ensureBtn(); }
+    attachPickLinks();
+    // Swup 无刷新换页会替换 body，按钮与链接丢失后重建
+    function rebuild() { ensureBtn(); attachPickLinks(); }
     document.addEventListener('swup:page:view', rebuild);
     if (window.swup && window.swup.hooks && window.swup.hooks.on) {
       window.swup.hooks.on('page:view', rebuild);
