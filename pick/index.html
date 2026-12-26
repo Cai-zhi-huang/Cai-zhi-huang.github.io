@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>祈愿 · CZH 的小站</title>
+<title>龙的祈愿 · CZH 的小站</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;overflow:hidden}
@@ -15,15 +15,17 @@
   #sky{position:fixed;inset:0;z-index:0}
   .vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
     background:radial-gradient(ellipse at 50% 42%,transparent 32%,rgba(4,5,14,.72) 100%)}
-  #fx{position:fixed;inset:0;z-index:5;pointer-events:none}
+  #fx{position:fixed;inset:0;z-index:15;pointer-events:none}
 
   .ico{width:1em;height:1em;display:inline-block;vertical-align:middle;flex:none}
   .sprite{position:absolute;width:0;height:0;overflow:hidden}
 
   /* ============ 祈愿主界面 ============ */
-  .wish-home{position:relative;z-index:10;height:100dvh;display:flex;flex-direction:column;
-    transition:opacity .35s ease}
-  body.drawing .wish-home{opacity:0;pointer-events:none}
+  .wish-home{position:relative;z-index:10;height:100dvh;display:flex;flex-direction:column}
+  body.drawing .wish-home{pointer-events:none}
+  .wish-top,.wish-bottom,.pool-info,.pool-right,.pool-aura,.pool-ring,.pool-title{transition:opacity .4s ease}
+  body.drawing .wish-top,body.drawing .wish-bottom,body.drawing .pool-info,body.drawing .pool-right,
+  body.drawing .pool-aura,body.drawing .pool-ring,body.drawing .pool-title{opacity:0}
 
   .wish-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
     padding:18px clamp(16px,3vw,34px) 0}
@@ -71,17 +73,29 @@
   @keyframes spin{to{transform:rotate(360deg)}}
   @keyframes spinR{to{transform:rotate(-360deg)}}
 
-  .pool-core{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px;
-    text-align:center;padding:20px 16px;max-width:min(560px,86vw)}
-  .pool-core .bigstar{font-size:clamp(62px,12vw,104px);line-height:1;color:#fff7dd;
-    text-shadow:0 0 26px rgba(255,214,130,.95),0 0 70px rgba(255,190,90,.6);
-    animation:floatStar 3.6s ease-in-out infinite}
-  @keyframes floatStar{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-10px) scale(1.07)}}
-  .pool-core .pool-sub{font-size:11px;letter-spacing:.56em;text-indent:.56em;color:#cdbb96;opacity:.9}
-  .pool-core .pool-title{font-family:"Songti SC","STSong","SimSun",serif;font-size:clamp(24px,4.6vw,38px);
-    font-weight:700;letter-spacing:.2em;color:#fff7e4;
+  .pool-core{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:2px;
+    text-align:center;padding:6px 16px;max-width:min(560px,90vw)}
+  .dragon{position:relative;width:min(420px,82vw,54vh);aspect-ratio:480/384;display:flex;align-items:center;justify-content:center}
+  .dragon svg{width:100%;height:100%;display:block;overflow:visible;
+    animation:dragonBreath 5.2s ease-in-out infinite;transform-origin:50% 62%;
+    filter:drop-shadow(0 16px 34px rgba(0,0,0,.5))}
+  @keyframes dragonBreath{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(3px) scale(1.014)}}
+  .dragon.awaken svg{animation:dragonRise .9s cubic-bezier(.2,.8,.3,1) forwards;
+    filter:drop-shadow(0 0 30px rgba(255,205,110,.45)) drop-shadow(0 16px 34px rgba(0,0,0,.5))}
+  @keyframes dragonRise{to{transform:translateY(-2px) scale(1.035)}}
+  .dragon .eye-closed{opacity:1;transition:opacity .2s ease}
+  .dragon .eye-open{opacity:0;transform:scaleY(.1);transform-box:fill-box;transform-origin:50% 50%;
+    transition:opacity .2s ease,transform .5s cubic-bezier(.2,1.6,.4,1)}
+  .dragon.awaken .eye-closed{opacity:0}
+  .dragon.awaken .eye-open{opacity:1;transform:scaleY(1);transition-delay:.28s}
+  .dragon .eye-glow{opacity:0;transition:opacity .45s ease;transform-box:fill-box;transform-origin:50% 50%}
+  .dragon.awaken .eye-glow{opacity:1;animation:eyeGlow 1.7s ease-in-out .8s infinite alternate}
+  @keyframes eyeGlow{from{opacity:.5;transform:scale(.9)}to{opacity:1;transform:scale(1.12)}}
+  .dragon.absorbed .eye-open{transform:scale(1.1);filter:brightness(1.45) drop-shadow(0 0 10px #ffe08a)}
+  .dragon.absorbed .eye-glow{opacity:1;animation:none;transform:scale(1.5)}
+  .pool-core .pool-title{font-family:"Songti SC","STSong","SimSun",serif;font-size:clamp(24px,4.6vw,36px);
+    font-weight:700;letter-spacing:.3em;text-indent:.3em;color:#fff7e4;
     text-shadow:0 2px 18px rgba(255,200,100,.5),0 0 46px rgba(150,120,255,.35)}
-  .pool-core .pool-desc{font-size:12px;color:#bfb3cf;letter-spacing:.1em;line-height:1.8;max-width:380px}
 
   .pool-info{position:absolute;left:clamp(14px,3vw,36px);bottom:8px;display:flex;flex-direction:column;gap:6px;
     font-size:11px;color:#b6a98e;letter-spacing:.12em;z-index:3}
@@ -258,12 +272,12 @@
   <header class="wish-top">
     <div class="wish-heading">
       <div class="row"><span class="mark">✦</span><span class="title">祈愿</span></div>
-      <div class="pool-name">星与诗的祈愿 · 点名之约</div>
+      <div class="pool-name">龙的祈愿 · 点名之约</div>
     </div>
     <div class="wish-res">
       <div class="res-pill" title="剩余可祈愿人数">
         <svg class="ico"><use href="#ico-fate"/></svg>
-        <span id="fateCount">10</span><small>纠缠之缘</small>
+        <span id="fateCount">999</span><small>纠缠之缘</small>
       </div>
       <button class="top-btn" id="recordBtn" type="button">祈愿记录</button>
       <button class="top-btn" id="detailBtn" type="button">详情</button>
@@ -277,10 +291,129 @@
     <div class="pool-ring r3"></div>
     <div class="pool-ring r4"></div>
     <div class="pool-core">
-      <div class="bigstar">✦</div>
-      <div class="pool-sub">WISH</div>
-      <h1 class="pool-title">星与诗的祈愿</h1>
-      <p class="pool-desc">向星穹许愿，从名单中祈愿命中之人。每位被祈愿者将获得独一无二的星辉颜色。</p>
+      <div class="dragon" id="dragon" aria-hidden="true">
+        <svg viewBox="0 0 480 384" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="dgSkin" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#40328a"/>
+              <stop offset=".5" stop-color="#241b58"/>
+              <stop offset="1" stop-color="#140f38"/>
+            </linearGradient>
+            <linearGradient id="dgSnout" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#5a48b4"/>
+              <stop offset=".6" stop-color="#2c2168"/>
+              <stop offset="1" stop-color="#1b1446"/>
+            </linearGradient>
+            <linearGradient id="dgHorn" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fff0c4"/>
+              <stop offset=".5" stop-color="#f1cd83"/>
+              <stop offset="1" stop-color="#a9752f"/>
+            </linearGradient>
+            <linearGradient id="dgMane" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#8a6ef0"/>
+              <stop offset=".55" stop-color="#4d38a8"/>
+              <stop offset="1" stop-color="#241a5c"/>
+            </linearGradient>
+            <linearGradient id="dgWing" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#3a2c86"/>
+              <stop offset="1" stop-color="#120d32"/>
+            </linearGradient>
+            <linearGradient id="dgGold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fff4d4"/>
+              <stop offset=".55" stop-color="#f4cf82"/>
+              <stop offset="1" stop-color="#c48a3c"/>
+            </linearGradient>
+            <radialGradient id="dgEyeGrad" cx="45%" cy="40%" r="65%">
+              <stop offset="0" stop-color="#fffbe6"/>
+              <stop offset=".45" stop-color="#ffd35a"/>
+              <stop offset="1" stop-color="#d96a18"/>
+            </radialGradient>
+            <radialGradient id="dgEyeGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#ffe9a8" stop-opacity=".95"/>
+              <stop offset=".45" stop-color="#ffc94f" stop-opacity=".45"/>
+              <stop offset="1" stop-color="#ffc94f" stop-opacity="0"/>
+            </radialGradient>
+
+            <g id="dgBack">
+              <path d="M 300 322 C 322 250 372 176 452 102 C 438 164 438 206 452 244 C 420 220 398 214 380 224 C 392 268 392 306 406 342 C 372 312 342 306 312 326 Z"
+                fill="url(#dgWing)" stroke="rgba(245,213,143,.55)" stroke-width="1.6" stroke-linejoin="round" opacity=".88"/>
+              <path d="M 296 128 C 348 116 392 140 422 188 C 388 166 354 164 324 176 Z"
+                fill="url(#dgMane)" stroke="rgba(245,213,143,.5)" stroke-width="1.4" stroke-linejoin="round" opacity=".9"/>
+              <path d="M 314 192 C 356 200 386 234 396 284 C 366 252 338 242 312 246 Z"
+                fill="url(#dgMane)" stroke="rgba(245,213,143,.45)" stroke-width="1.4" stroke-linejoin="round" opacity=".8"/>
+              <path d="M 264 112 C 302 104 332 78 352 30 C 360 48 356 74 338 96 C 318 120 292 132 270 128 Z"
+                fill="url(#dgHorn)" stroke="#f6d996" stroke-width="1.4" stroke-linejoin="round"/>
+              <path d="M 330 74 C 350 64 370 48 384 26 C 386 56 366 86 336 102 Z"
+                fill="url(#dgHorn)" stroke="#f6d996" stroke-width="1.4" stroke-linejoin="round"/>
+              <path d="M 330 168 C 356 156 382 158 402 174 C 382 180 370 190 366 204 C 352 194 338 190 322 192 Z"
+                fill="url(#dgMane)" stroke="#f3d48f" stroke-width="1.3" stroke-linejoin="round" opacity=".92"/>
+            </g>
+            <g id="dgBrow">
+              <path d="M 270 158 C 294 140 330 134 358 148 C 332 148 306 154 288 172 Z" fill="url(#dgGold)"/>
+            </g>
+            <g id="dgWhisker">
+              <path d="M 298 260 C 344 268 372 300 362 340 C 354 366 324 372 304 354 C 326 360 344 346 344 324 C 344 298 322 278 290 270 Z"
+                fill="url(#dgGold)" opacity=".92"/>
+            </g>
+          </defs>
+
+          <use href="#dgBack"/>
+          <use href="#dgBack" transform="translate(480 0) scale(-1 1)"/>
+
+          <path d="M 240 78 C 292 78 338 116 344 172 C 348 214 336 248 312 266 C 296 292 272 308 240 310 C 208 308 184 292 168 266 C 144 248 132 214 136 172 C 142 116 188 78 240 78 Z"
+            fill="url(#dgSkin)" stroke="#f2d18a" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M 150 238 C 164 262 180 280 200 292 M 330 238 C 316 262 300 280 280 292"
+            fill="none" stroke="rgba(242,209,138,.35)" stroke-width="1.6" stroke-linecap="round"/>
+
+          <path d="M 240 92 C 246 106 254 114 268 118 C 254 122 246 130 240 144 C 234 130 226 122 212 118 C 226 114 234 106 240 92 Z"
+            fill="url(#dgGold)" opacity=".9"/>
+          <circle cx="240" cy="118" r="4" fill="#fffbe8"/>
+
+          <use href="#dgBrow"/>
+          <use href="#dgBrow" transform="translate(480 0) scale(-1 1)"/>
+
+          <g class="eye">
+            <ellipse class="eye-glow" cx="197" cy="191" rx="48" ry="32" fill="url(#dgEyeGlow)"/>
+            <g class="eye-closed">
+              <path d="M 224 190 Q 197 205 170 190" fill="none" stroke="#f6d591" stroke-width="3" stroke-linecap="round"/>
+              <path d="M 218 198 l 4 6 M 176 198 l -4 6" fill="none" stroke="#f6d591" stroke-width="1.8" stroke-linecap="round" opacity=".8"/>
+            </g>
+            <g class="eye-open">
+              <path d="M 225 191 Q 197 169 169 191 Q 197 211 225 191 Z" fill="#1a1030" stroke="#ffe4a3" stroke-width="2.2" stroke-linejoin="round"/>
+              <ellipse cx="197" cy="191" rx="14" ry="12.5" fill="url(#dgEyeGrad)"/>
+              <ellipse cx="197" cy="191" rx="3.4" ry="10.5" fill="#2a1305"/>
+              <circle cx="191.5" cy="186" r="2.6" fill="#fffdf0"/>
+            </g>
+          </g>
+          <g class="eye">
+            <ellipse class="eye-glow" cx="283" cy="191" rx="48" ry="32" fill="url(#dgEyeGlow)"/>
+            <g class="eye-closed">
+              <path d="M 256 190 Q 283 205 310 190" fill="none" stroke="#f6d591" stroke-width="3" stroke-linecap="round"/>
+              <path d="M 262 198 l -4 6 M 304 198 l 4 6" fill="none" stroke="#f6d591" stroke-width="1.8" stroke-linecap="round" opacity=".8"/>
+            </g>
+            <g class="eye-open">
+              <path d="M 255 191 Q 283 169 311 191 Q 283 211 255 191 Z" fill="#1a1030" stroke="#ffe4a3" stroke-width="2.2" stroke-linejoin="round"/>
+              <ellipse id="dragonEye" cx="283" cy="191" rx="14" ry="12.5" fill="url(#dgEyeGrad)"/>
+              <ellipse cx="283" cy="191" rx="3.4" ry="10.5" fill="#2a1305"/>
+              <circle cx="288.5" cy="186" r="2.6" fill="#fffdf0"/>
+            </g>
+          </g>
+
+          <path d="M 240 214 C 278 214 302 230 304 256 C 306 282 278 298 240 298 C 202 298 174 282 176 256 C 178 230 202 214 240 214 Z"
+            fill="url(#dgSnout)" stroke="#f2d18a" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M 214 246 C 220 240 228 242 230 250" fill="none" stroke="#f6d591" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M 266 246 C 260 240 252 242 250 250" fill="none" stroke="#f6d591" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M 206 274 Q 240 286 274 274" fill="none" stroke="#f2d18a" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M 224 288 Q 240 292 256 288" fill="none" stroke="rgba(242,209,138,.45)" stroke-width="1.6" stroke-linecap="round"/>
+
+          <path d="M 210 304 C 228 322 252 322 270 304 C 264 332 252 350 240 360 C 228 350 216 332 210 304 Z"
+            fill="url(#dgMane)" stroke="#f2d18a" stroke-width="1.6" stroke-linejoin="round"/>
+
+          <use href="#dgWhisker"/>
+          <use href="#dgWhisker" transform="translate(480 0) scale(-1 1)"/>
+        </svg>
+      </div>
+      <h1 class="pool-title">龙的祈愿</h1>
     </div>
     <div class="pool-info">
       <div>名单人数 <b id="nameCount">10</b> 人</div>
@@ -350,8 +483,8 @@
 <aside class="drawer" id="detailDrawer">
   <div class="dhead"><h2>祈愿详情</h2><button class="x" id="detailClose" type="button">✕</button></div>
   <div class="detail-body">
-    <h3>「星与诗的祈愿」规则</h3>
-    <p>本祈愿使用你设置的课堂点名名单作为星盘，祈愿将从中随机选中一人（或十人）。</p>
+    <h3>「龙的祈愿」规则</h3>
+    <p>本祈愿以沉睡的巨龙为星盘：祈愿时巨龙睁开双眼，流星钻入龙瞳，被选中之人随之显现。</p>
     <h3>祈愿次数</h3>
     <p>「祈愿 1 次」消耗 1 点纠缠之缘，选中 1 人；「祈愿 10 次」消耗 10 点，最多选中 10 人。开启不重复祈愿时，剩余人数不足 10 人则最多抽取剩余全部。</p>
     <h3>专属星辉</h3>
@@ -453,6 +586,15 @@
     warpLines.push({ a: Math.random() * Math.PI * 2, sp: Math.random() * 1.6 + .7, off: Math.random(), w: Math.random() * 1.6 + .6 });
   }
   var pendingResults = null;
+  var focus = { x: W * .5, y: H * .42 };
+  function eyeCenter(){
+    var el = $('dragonEye');
+    if(el){
+      var r = el.getBoundingClientRect();
+      if(r.width && r.height) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }
+    return { x: W * .5, y: H * .42 };
+  }
 
   function spawnBurst(cx, cy, colors){
     flashV = .95; shake = 16;
@@ -526,9 +668,9 @@
     fctx.save();
 
     if(warpActive){
-      var wt = Math.min(1, (now - warpStart) / warpDur);
+      var wt = Math.max(0, Math.min(1, (now - warpStart) / warpDur));
       var fade = Math.min(1, wt * 1.5);
-      var fcx = W * .5, fcy = H * .43;
+      var fcx = focus.x, fcy = focus.y;
       fctx.save();
       fctx.translate(fcx, fcy);
       for(var k2 = 0; k2 < warpLines.length; k2++){
@@ -543,7 +685,8 @@
         fctx.lineTo(Math.cos(wl.a) * r2, Math.sin(wl.a) * r2);
         fctx.stroke();
       }
-      var wg = fctx.createRadialGradient(0,0,4,0,0,Math.max(W,H)*.42*(0.4+wt*.6));
+      var wgR = Math.max(2, Math.max(W,H)*.42*(0.4+wt*.6));
+      var wg = fctx.createRadialGradient(0,0,4,0,0,wgR);
       wg.addColorStop(0,'rgba(255,246,220,' + (.4*fade).toFixed(3) + ')');
       wg.addColorStop(.5,'rgba(170,140,255,' + (.2*fade).toFixed(3) + ')');
       wg.addColorStop(1,'rgba(0,0,0,0)');
@@ -618,6 +761,9 @@
       fctx.shadowBlur = 0;
       if(t >= 1){
         meteor = null;
+        var dg = $('dragon');
+        if(dg) dg.classList.add('absorbed');
+        playAbsorb();
         burstThenResult();
       }
     }
@@ -671,6 +817,15 @@
     [523.25, 659.25, 783.99, 1046.5].forEach(function(f,i){ tone(f, 1.1, 'sine', .09, i*.055); });
     tone(1568, 1.4, 'triangle', .05, .22);
   }
+  function playAwaken(){
+    tone(58, 1.1, 'sawtooth', .11, 0, 46);
+    tone(140, .9, 'triangle', .06, .1, 420);
+    [392, 523.25, 659.25, 783.99].forEach(function(f,i){ tone(f, .9, 'sine', .045, .35 + i*.09); });
+  }
+  function playAbsorb(){
+    tone(720, .45, 'sawtooth', .07, 0, 140);
+    tone(90, .6, 'triangle', .16, .12, 55);
+  }
 
   /* ================= 主界面数据刷新 ================= */
   function remainingPool(){
@@ -681,8 +836,7 @@
     return remainingPool().length;
   }
   function renderCounts(){
-    var left = fateLeft();
-    $('fateCount').textContent = (left === Infinity) ? '∞' : left;
+    $('fateCount').textContent = '999';
     $('nameCount').textContent = names.length;
     $('drawnCount').textContent = drawn.filter(function(n){ return names.indexOf(n) >= 0; }).length;
   }
@@ -707,8 +861,8 @@
   function launchMeteor(){
     playWhoosh();
     meteor = {
-      start: performance.now(), dur: 880,
-      x0: W * .92, y0: -60, x1: W * .5, y1: H * .43
+      start: performance.now(), dur: 760,
+      x0: W * .92, y0: -60, x1: focus.x, y1: focus.y
     };
   }
 
@@ -717,7 +871,7 @@
     if(pendingResults && pendingResults.length){
       cs.unshift(colorForName(pendingResults[0]).c1);
     }
-    spawnBurst(W * .5, H * .43, cs);
+    spawnBurst(focus.x, focus.y, cs);
     playBurst();
     setTimeout(function(){
       showResult(pendingResults || []);
@@ -748,10 +902,23 @@
     $('draw1').disabled = true;
     $('draw10').disabled = true;
 
-    // 开始星空穿梭
-    warpActive = true;
-    warpStart = performance.now();
-    playWarp();
+    // 第一阶段：沉睡的龙睁眼
+    var dg = $('dragon');
+    if(dg){
+      dg.classList.remove('awaken', 'absorbed');
+      void dg.offsetWidth;
+      dg.classList.add('awaken');
+    }
+    playAwaken();
+
+    // 第二阶段：龙眼完全睁开后，流星钻入龙瞳，进入原特效流程
+    setTimeout(function(){
+      if(!busy) return;
+      focus = eyeCenter();
+      warpActive = true;
+      warpStart = performance.now();
+      playWarp();
+    }, 1050);
   }
 
   function showResult(picked){
@@ -797,6 +964,8 @@
   function closeResult(){
     if(!document.body.classList.contains('result-open')) return;
     document.body.classList.remove('result-open');
+    var dg = $('dragon');
+    if(dg) dg.classList.remove('absorbed', 'awaken');
   }
 
   /* ================= 抽屉控制 ================= */
