@@ -1,962 +1,137 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>祈愿 · 原神祈愿模拟器 · CZH 的小站</title>
-<style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;overflow:hidden}
-  body{
-    background:#070a1d;color:#f6efdf;
-    font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
-    user-select:none;-webkit-user-select:none;position:relative;
-  }
-  #sky{position:fixed;inset:0;z-index:0}
-  #fx{position:fixed;inset:0;z-index:15;pointer-events:none}
-  .vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
-    background:radial-gradient(ellipse at 55% 45%,transparent 38%,rgba(3,4,14,.72) 100%)}
-  .gold{--g1:#fff6dc;--g2:#f4d795;--g3:#c79747}
-  .ico{width:1em;height:1em;display:inline-block;vertical-align:middle;flex:none;object-fit:contain}
+<html lang="en">
+	<head>
+<script>try{var _d={"data":{"members":[{"name":"n-0","chineseChar":"林澈","rarity":5},{"name":"n-1","chineseChar":"苏晚","rarity":5},{"name":"n-2","chineseChar":"陈星野","rarity":5},{"name":"n-3","chineseChar":"顾知夏","rarity":5},{"name":"n-4","chineseChar":"沈墨","rarity":5},{"name":"n-5","chineseChar":"叶千秋","rarity":5},{"name":"n-6","chineseChar":"陆清明","rarity":5},{"name":"n-7","chineseChar":"江屿","rarity":5},{"name":"n-8","chineseChar":"白露","rarity":5},{"name":"n-9","chineseChar":"许知远","rarity":5}],"balance":{"intertwined":999,"acquaint":999,"primogem":1600,"genesis":0,"stardust":0,"starglitter":0},"config":{"wishAmount":"default","autoskip":false,"multipull":10,"showBeginner":false,"language":"zh-CN"}}};localStorage.getItem("WishSimulator.App")||localStorage.setItem("WishSimulator.App",JSON.stringify(_d));}catch(e){}</script>
+		<meta charset="utf-8" />
+		<meta
+			name="viewport"
+			content="width=device-width,initial-scale=1,shrink-to-fit=no,user-scalable=no"
+		/>
+		<meta name="a.validate.02" content="gc8Hcbkq-w-3WEWF_q38cMwWsDdHhE5icT8F" />
+		<meta name="google-adsense-account" content="ca-pub-2597042766299857" />
 
-  /* ============ 祈愿主界面 ============ */
-  .wish-app{position:relative;z-index:10;height:100dvh;overflow:hidden}
-  body.drawing .wish-app{pointer-events:none}
-  .wish-app,.wish-app>*{transition:opacity .35s ease}
-  body.drawing .wish-app>*{opacity:0}
-  body.result-open .wish-app{opacity:0}
+		<meta property="og:type" content="profile" />
+		<meta property="profile:username" content="AguzzTN54" />
+		<meta property="twitter:card" content="summary_large_image" />
+		<meta name="author" content="AguzzTN54" />
+		<meta name="robots" content="index, follow" />
 
-  /* 顶栏 */
-  .topbar{position:absolute;top:0;left:0;right:0;z-index:12;display:flex;justify-content:space-between;
-    align-items:flex-start;padding:16px clamp(14px,2.6vw,32px) 0;gap:12px}
-  .wish-logo{display:flex;align-items:center;gap:10px}
-  .wish-logo .mark{font-size:24px;color:#ffe7b0;text-shadow:0 0 16px rgba(255,200,96,.9)}
-  .wish-logo .txt{display:flex;flex-direction:column}
-  .wish-logo h1{font-family:"Songti SC","STSong","SimSun",serif;font-size:clamp(24px,3.2vw,32px);
-    font-weight:700;letter-spacing:.22em;line-height:1;
-    background:linear-gradient(180deg,#fff9e8 0%,#ffe7b0 50%,#cf9b4e 100%);
-    -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
-    filter:drop-shadow(0 2px 10px rgba(0,0,0,.7))}
-  .wish-logo .sub{font-size:10px;letter-spacing:.34em;color:#c7b590;margin-top:5px;padding-left:2px}
+		<meta name="language" content="English" />
+		<meta property="og:locale" content="en_US" />
+		<meta property="og:locale:alternate" content="id_ID" />
+		<meta property="og:locale:alternate" content="it_IT" />
+		<meta property="og:locale:alternate" content="ja_JP" />
+		<meta property="og:locale:alternate" content="pt_BR" />
+		<meta property="og:locale:alternate" content="ru_RU" />
+		<meta property="og:locale:alternate" content="th_TH" />
+		<meta property="og:locale:alternate" content="vi_VN" />
+		<meta property="og:locale:alternate" content="zh_CN" />
+		<title>原神祈愿模拟器 · CZH 的小站</title>
 
-  .top-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-  .res-row{display:flex;align-items:center;gap:8px}
-  .res-pill{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 6px;border-radius:999px;
-    background:rgba(8,12,30,.78);border:1px solid rgba(246,214,146,.36);
-    color:#fff3d8;font-weight:700;font-size:13px;backdrop-filter:blur(8px);
-    box-shadow:0 3px 14px rgba(0,0,0,.35)}
-  .res-pill .ico{width:22px;height:22px}
-  .res-pill small{font-size:10px;font-weight:500;color:#c8b88e;margin-left:2px}
-  .top-actions{display:flex;gap:7px}
-  .top-btn{height:28px;padding:0 12px;border-radius:4px;cursor:pointer;
-    border:1px solid rgba(246,214,146,.38);background:rgba(8,12,30,.72);color:#ecdcc0;
-    font:600 11px/1 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.12em;
-    backdrop-filter:blur(8px);transition:.18s}
-  .top-btn:hover{border-color:#ffe09c;background:rgba(58,46,82,.88);color:#fff}
+		<link rel="stylesheet" href="icons.css" />
+		<link rel="icon" href="favicon.ico" />
+		<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+		<link rel="mask-icon" href="safari-pinned-tab.svg" color="#5bbad5" />
+		<meta name="msapplication-TileColor" content="#2d89ef" />
+		<meta name="theme-color" content="#ffffff" />
 
-  /* 左侧卡池切换列 */
-  .pool-tabs{position:absolute;left:clamp(10px,2vw,26px);top:50%;transform:translateY(-50%);
-    z-index:11;display:flex;flex-direction:column;gap:10px}
-  .pool-tab{position:relative;width:clamp(64px,7vw,92px);height:clamp(92px,11vw,134px);
-    border-radius:5px;overflow:hidden;cursor:pointer;border:1px solid rgba(245,213,143,.38);
-    background:#101533;box-shadow:0 6px 22px rgba(0,0,0,.5);transition:.22s;padding:0}
-  .pool-tab img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 28%}
-  .pool-tab::after{content:"";position:absolute;inset:0;
-    background:linear-gradient(180deg,rgba(10,12,28,.1),rgba(6,8,20,.72))}
-  .pool-tab span{position:absolute;left:0;right:0;bottom:0;z-index:2;text-align:center;
-    font-size:10px;letter-spacing:.08em;color:#f4e4c4;text-shadow:0 1px 4px #000;padding:5px 2px}
-  .pool-tab:hover{transform:translateX(4px);border-color:#ffe3a4}
-  .pool-tab.active{border:2px solid #ffe0a0;box-shadow:0 0 0 1px rgba(255,224,160,.35),0 0 26px rgba(255,194,90,.45);
-    transform:translateX(6px)}
-  .pool-tab.active::before{content:"✦";position:absolute;top:4px;right:5px;z-index:3;
-    color:#ffe3a4;font-size:11px;text-shadow:0 0 8px #ffc865}
+		<meta http-equiv="content-security-policy" content="">
+		<link href="./internal/immutable/assets/_layout-e1b30dca.css" rel="stylesheet">
+		<link href="./internal/immutable/assets/Iklan-27674bcf.css" rel="stylesheet">
+		<link href="./internal/immutable/assets/WishResult-effb9a08.css" rel="stylesheet">
+		<link href="./internal/immutable/assets/lazyload-d703da40.css" rel="stylesheet">
+		<link href="./internal/immutable/assets/_page-75fbe034.css" rel="stylesheet">
+		<link href="./internal/immutable/assets/ButtonModal-dd0ea437.css" rel="stylesheet">
+		<link href="./internal/immutable/assets/ObtainedItem-64c93daf.css" rel="stylesheet">
+		<link href="./internal/immutable/assets/ModalConvert-1cf56ccf.css" rel="stylesheet">
+		<link href="./internal/immutable/assets/_modal-balance-4f630c28.css" rel="stylesheet">
+		<link href="./internal/immutable/assets/index-99507031.css" rel="stylesheet">
+		<link href="./internal/immutable/assets/CheckBox-4ae22161.css" rel="stylesheet">
+		<link href="./internal/immutable/assets/index-db37b75c.css" rel="stylesheet">
+		<link href="./internal/immutable/assets/_pagination-660172f1.css" rel="stylesheet">
+		<link href="./internal/immutable/assets/index-191c38e6.css" rel="stylesheet">
+		<link href="./internal/immutable/assets/index-9dd1fc3f.css" rel="stylesheet">
+		<link href="./internal/immutable/assets/index-2b8cdfa9.css" rel="stylesheet">
+		<link href="./internal/immutable/assets/RandomBackground-c01fc64e.css" rel="stylesheet">
+		<link href="./internal/immutable/assets/index-f0ee7e4a.css" rel="stylesheet">
+		<link rel="modulepreload" href="./internal/immutable/start-30ce09a6.js">
+		<link rel="modulepreload" href="./internal/immutable/chunks/index-c0d078cd.js">
+		<link rel="modulepreload" href="./internal/immutable/chunks/singletons-146f32ed.js">
+		<link rel="modulepreload" href="./internal/immutable/chunks/index-0189b6d0.js">
+		<link rel="modulepreload" href="./internal/immutable/chunks/preload-helper-176e53da.js">
+		<link rel="modulepreload" href="./internal/immutable/components/pages/_layout.svelte-318087d7.js">
+		<link rel="modulepreload" href="./internal/immutable/chunks/runtime.esm-4bf604c8.js">
+		<link rel="modulepreload" href="./internal/immutable/chunks/stores-eaf42e4d.js">
+		<link rel="modulepreload" href="./internal/immutable/chunks/app-stores-82097996.js">
+		<link rel="modulepreload" href="./internal/immutable/chunks/outfit-2d70c399.js">
+		<link rel="modulepreload" href="./internal/immutable/chunks/index-123e2351.js">
+		<link rel="modulepreload" href="./internal/immutable/chunks/custom-banner-c63763b9.js">
+		<link rel="modulepreload" href="./internal/immutable/chunks/env-f184adc0.js">
+		<link rel="modulepreload" href="./internal/immutable/chunks/api-cookie-d587b0da.js">
+		<link rel="modulepreload" href="./internal/immutable/chunks/sync-86705386.js">
+		<link rel="modulepreload" href="./internal/immutable/chunks/i18n-1f9ad503.js">
+		<link rel="modulepreload" href="./internal/immutable/modules/pages/_layout.js-04cad6c0.js">
+		<link rel="modulepreload" href="./internal/immutable/chunks/_layout-0ebf6292.js">
+		<link rel="modulepreload" href="./internal/immutable/components/pages/_page.svelte-7fff9de9.js">
+		<link rel="modulepreload" href="./internal/immutable/chunks/WishResult-be6a3625.js">
+		<link rel="modulepreload" href="./internal/immutable/chunks/audio-2d219661.js">
+		<link rel="modulepreload" href="./internal/immutable/chunks/lazyload-05dfa468.js">
+		<link rel="modulepreload" href="./internal/immutable/chunks/_page-52746dba.js">
+		<link rel="modulepreload" href="./internal/immutable/chunks/ButtonModal-7ee3a4a1.js"><meta name="description" content="" data-svelte="svelte-1re2pf6"><meta name="keywords" content="" data-svelte="svelte-1re2pf6"><meta property="al:web:url" content="" data-svelte="svelte-1re2pf6"><link rel="fluid-icon" href="meta-picture.jpg" title="Genshin Impact Wish Simulator" data-svelte="svelte-1re2pf6"><meta property="og:url" content="" data-svelte="svelte-1re2pf6"><meta property="og:type" content="website" data-svelte="svelte-1re2pf6"><meta property="og:title" content="Genshin Impact Wish Simulator" data-svelte="svelte-1re2pf6"><meta property="og:description" content="" data-svelte="svelte-1re2pf6"><meta property="og:image" content="meta-picture.jpg" data-svelte="svelte-1re2pf6"><meta name="twitter:card" content="summary_large_image" data-svelte="svelte-1re2pf6"><meta property="twitter:domain" content="" data-svelte="svelte-1re2pf6"><meta property="twitter:url" content="" data-svelte="svelte-1re2pf6"><meta name="twitter:title" content="Genshin Impact Wish Simulator" data-svelte="svelte-1re2pf6"><meta name="twitter:description" content="" data-svelte="svelte-1re2pf6"><meta name="twitter:image" content="meta-picture.jpg" data-svelte="svelte-1re2pf6"><link rel="manifest" href="appmanifest.json" data-svelte="svelte-1re2pf6">
 
-  /* 中央卡池舞台 */
-  .pool-stage{position:absolute;inset:0;left:clamp(84px,10vw,140px);z-index:4;overflow:hidden;
-    pointer-events:none}
-  .stage-tint{position:absolute;inset:0;transition:background .8s ease;opacity:.95}
-  .stage-grid{position:absolute;inset:0;opacity:.32;
-    background:
-      linear-gradient(90deg,transparent 0,rgba(255,225,160,.12) 48%,transparent 52%),
-      repeating-linear-gradient(0deg,transparent 0 78px,rgba(255,228,170,.05) 79px),
-      repeating-linear-gradient(90deg,transparent 0 78px,rgba(255,228,170,.05) 79px)}
-  .stage-glow{position:absolute;left:48%;top:52%;width:min(980px,120vw);aspect-ratio:1;transform:translate(-50%,-50%);
-    border-radius:50%;filter:blur(10px);animation:auraPulse 7s ease-in-out infinite}
-  @keyframes auraPulse{0%,100%{transform:translate(-50%,-50%) scale(.96);opacity:.85}50%{transform:translate(-50%,-50%) scale(1.05);opacity:1}}
-  .stage-ring{position:absolute;left:52%;top:50%;width:min(640px,80vw);aspect-ratio:1;
-    transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(255,224,158,.22);
-    box-shadow:0 0 60px rgba(255,200,110,.12),inset 0 0 60px rgba(255,200,110,.08)}
-  .stage-ring.r2{width:min(480px,60vw);border-style:dashed;border-color:rgba(255,232,180,.28);animation:spinR 80s linear infinite}
-  @keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
-  @keyframes spinR{to{transform:translate(-50%,-50%) rotate(-360deg)}}
+		
+		
+	</head>
+	<body>
+		<div id="svelte" class="svelte">
 
-  .banner-art{position:absolute;right:clamp(-20px,2vw,60px);top:50%;transform:translateY(-50%);
-    width:min(78%,980px);max-height:88%;object-fit:contain;object-position:center;
-    filter:drop-shadow(0 18px 44px rgba(0,0,0,.65)) drop-shadow(0 0 36px var(--artGlow,rgba(120,170,255,.3)));
-    animation:artFloat 6s ease-in-out infinite;transition:opacity .35s ease}
-  @keyframes artFloat{0%,100%{transform:translateY(-50%)}50%{transform:translateY(calc(-50% - 8px))}}
 
-  .banner-copy{position:absolute;left:clamp(18px,3.4vw,54px);top:clamp(104px,19vh,190px);
-    max-width:min(390px,42vw);display:flex;flex-direction:column;gap:10px}
-  .banner-tag{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;
-    padding:4px 12px;border:1px solid rgba(246,214,146,.55);border-radius:3px;
-    background:rgba(12,16,38,.72);color:#ffe4a8;font-size:11px;letter-spacing:.22em}
-  .banner-tag::before{content:"✦";color:#ffd98d}
-  .banner-title{font-family:"Songti SC","STSong","SimSun",serif;
-    font-size:clamp(30px,5vw,56px);font-weight:700;letter-spacing:.14em;line-height:1.15;
-    background:linear-gradient(180deg,#fffdf4 0%,#ffe9b8 46%,#d29c4a 100%);
-    -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
-    filter:drop-shadow(0 3px 16px rgba(0,0,0,.85)) drop-shadow(0 0 22px rgba(255,196,90,.35))}
-  .banner-desc{font-size:12px;letter-spacing:.1em;color:#dfd2b8;line-height:1.8;
-    text-shadow:0 2px 8px rgba(0,0,0,.9)}
-  .banner-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px}
-  .banner-btn{height:30px;padding:0 14px;border-radius:4px;cursor:pointer;pointer-events:auto;
-    border:1px solid rgba(246,214,146,.55);background:rgba(10,14,34,.78);color:#f7e4bd;
-    font:600 11px/1 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.12em;transition:.18s}
-  .banner-btn:hover{border-color:#ffe5ab;background:rgba(64,50,92,.9);color:#fff}
-  .banner-time{font-size:10px;letter-spacing:.12em;color:#c9b998}
-  .featured{display:flex;align-items:center;gap:8px;margin-top:12px;pointer-events:auto}
-  .featured .fi{position:relative;width:46px;height:46px;border-radius:6px;overflow:hidden;
-    border:1px solid rgba(246,214,146,.55);background:rgba(20,24,52,.9);box-shadow:0 4px 14px rgba(0,0,0,.5)}
-  .featured .fi img{width:100%;height:100%;object-fit:cover}
-  .featured .fi.r5{border-color:#ffe19c;box-shadow:0 0 14px rgba(255,202,96,.5)}
-  .featured .fi b{position:absolute;left:3px;bottom:1px;font-size:9px;color:#ffe6a8;text-shadow:0 1px 3px #000}
 
-  /* 底部：保底信息 + 祈愿按钮 */
-  .bottombar{position:absolute;left:0;right:0;bottom:0;z-index:12;
-    display:flex;justify-content:space-between;align-items:flex-end;gap:14px;
-    padding:0 clamp(16px,2.8vw,36px) calc(18px + env(safe-area-inset-bottom))}
-  .pity-box{display:flex;flex-direction:column;gap:6px;
-    background:linear-gradient(90deg,rgba(8,10,28,.82),rgba(8,10,28,0));padding:10px 24px 10px 14px;
-    border-left:2px solid rgba(246,214,146,.55)}
-  .pity-line{display:flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.08em;color:#d8cbb0}
-  .pity-line .st{color:#ffdf94;text-shadow:0 0 10px rgba(255,200,90,.7);font-size:12px}
-  .pity-line b{color:#fff0c8;font-weight:700}
-  .pity-small{display:flex;gap:10px;margin-top:3px}
-  .pity-small button{border:none;background:none;cursor:pointer;color:#bfb196;font:600 11px/1 inherit;
-    letter-spacing:.1em;padding:3px 0;border-bottom:1px solid transparent;transition:.16s}
-  .pity-small button:hover{color:#ffe3a8;border-bottom-color:rgba(255,227,168,.5)}
 
-  .wish-buttons{display:flex;gap:clamp(10px,1.6vw,20px);flex-wrap:wrap;justify-content:flex-end}
-  .wish-btn{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;
-    min-width:clamp(128px,15vw,196px);height:clamp(48px,6vw,60px);padding:0 18px;cursor:pointer;
-    border:1px solid #f6daa0;border-radius:8px;color:#4a3513;
-    background:linear-gradient(180deg,#fffdf4 0%,#f7e8c8 52%,#ddbd82 100%);
-    box-shadow:0 0 0 1px rgba(255,238,186,.4),0 10px 30px rgba(255,194,90,.28),inset 0 1px 0 #fff;
-    font-family:"Songti SC","STSong","Microsoft YaHei",serif;font-size:clamp(14px,1.6vw,18px);
-    font-weight:700;letter-spacing:.08em;transition:transform .16s,box-shadow .16s,filter .16s}
-  .wish-btn::before,.wish-btn::after{content:"✦";position:absolute;top:50%;transform:translateY(-50%);
-    color:#b18436;font-size:9px}
-  .wish-btn::before{left:8px}.wish-btn::after{right:8px}
-  .wish-btn:hover{transform:translateY(-2px);filter:brightness(1.04);
-    box-shadow:0 0 0 1px rgba(255,238,186,.65),0 14px 40px rgba(255,194,90,.48),inset 0 1px 0 #fff}
-  .wish-btn:active{transform:translateY(0) scale(.98)}
-  .wish-btn:disabled{opacity:.5;cursor:wait;transform:none}
-  .wish-btn .fate{width:24px;height:24px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.25))}
-  .wish-btn .cnt{font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-size:11px;
-    color:#86652d;letter-spacing:.02em;margin-left:1px}
 
-  /* ============ 抽卡演出 ============ */
-  .cine{position:fixed;inset:0;z-index:14;pointer-events:none;opacity:0;transition:opacity .25s}
-  body.drawing .cine{opacity:1}
 
-  /* ============ 祈愿结果页（原神式横排卡面） ============ */
-  .result-page{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;
-    background:radial-gradient(ellipse at 50% 42%,rgba(34,30,72,.97),rgba(5,7,20,.995) 72%);
-    opacity:0;pointer-events:none;transition:opacity .45s ease}
-  body.result-open .result-page{opacity:1;pointer-events:auto}
-  .result-stars{position:absolute;inset:0;pointer-events:none;opacity:.7}
-  .result-head{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;
-    padding:18px clamp(16px,3vw,34px) 8px}
-  .result-head .rt{display:flex;align-items:center;gap:11px}
-  .result-head .bar{width:3px;height:24px;border-radius:2px;background:linear-gradient(180deg,#ffe7ae,#c9953e)}
-  .result-head h2{font-family:"Songti SC","STSong","SimSun",serif;font-size:clamp(20px,3vw,27px);
-    font-weight:700;letter-spacing:.2em;color:#fff4d8;text-shadow:0 0 18px rgba(255,200,100,.35)}
-  .result-head .count{font-size:12px;color:#c9ba9b;letter-spacing:.14em}
-  .result-list{flex:1;position:relative;z-index:2;display:flex;align-items:center;justify-content:center;
-    gap:clamp(6px,1vw,12px);padding:10px clamp(10px,2vw,28px);overflow-x:auto;overflow-y:hidden}
-  .result-list::-webkit-scrollbar{height:6px}
-  .result-list::-webkit-scrollbar-thumb{background:rgba(255,220,150,.3);border-radius:3px}
 
-  .card{position:relative;flex:0 0 auto;width:clamp(82px,8.2vw,116px);height:clamp(168px,24vh,232px);
-    border-radius:5px;overflow:hidden;border:1.5px solid #f7d999;
-    background:linear-gradient(180deg,rgba(44,32,72,.98),rgba(12,12,32,.98));
-    box-shadow:0 0 24px rgba(255,200,100,.4),inset 0 0 24px var(--glow);
-    opacity:0;transform:translateY(34px) scale(.9);
-    animation:cardIn .6s cubic-bezier(.16,1,.3,1) forwards;animation-delay:var(--d,0s)}
-  .card.single{width:clamp(170px,24vw,240px);height:clamp(290px,58vh,400px)}
-  @keyframes cardIn{to{opacity:1;transform:translateY(0) scale(1)}}
-  .card::before{content:"";position:absolute;inset:-40%;pointer-events:none;
-    background:conic-gradient(from 0deg,transparent 0 12%,rgba(255,236,180,.48) 15%,transparent 18% 37%,
-      rgba(255,236,180,.34) 40%,transparent 43% 62%,rgba(255,236,180,.45) 65%,transparent 68% 87%,rgba(255,236,180,.3) 90%,transparent 93%);
-    animation:cardRays 7s linear infinite;opacity:.55}
-  @keyframes cardRays{to{transform:rotate(360deg)}}
-  .card::after{content:"";position:absolute;inset:0;pointer-events:none;
-    background:linear-gradient(115deg,transparent 34%,rgba(255,255,255,.28) 49%,transparent 62%);
-    transform:translateX(-80%);animation:sheen 2.8s ease-in-out infinite;animation-delay:calc(var(--d,0s) + .5s)}
-  @keyframes sheen{0%{transform:translateX(-80%)}55%,100%{transform:translateX(120%)}}
-  .card .inner{position:absolute;inset:6px;border:1px solid rgba(255,224,158,.48);border-radius:3px;
-    display:flex;flex-direction:column;align-items:center;justify-content:space-between;
-    padding:8px 4px 9px;overflow:hidden;z-index:2}
-  .card .ctop{display:flex;align-items:center;gap:3px;font-size:8px;color:#ffe4a8;letter-spacing:.08em}
-  .card .ctop .gem{font-size:11px;text-shadow:0 0 10px var(--c1)}
-  .card .avatar{position:relative;flex:1;width:100%;display:flex;align-items:center;justify-content:center}
-  .card .sigil{width:72%;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;
-    border:1px solid var(--border);
-    background:radial-gradient(circle,var(--glow) 0%,rgba(255,255,255,.06) 52%,transparent 74%);
-    box-shadow:0 0 28px var(--glow),inset 0 0 18px var(--bg);
-    animation:sigilSpin 12s linear infinite}
-  @keyframes sigilSpin{to{transform:rotate(360deg)}}
-  .card .sigil svg{width:78%;height:78%;color:#fff7e6;filter:drop-shadow(0 0 8px var(--c1))}
-  .card .cname{font-family:"Songti SC","STSong","SimSun",serif;font-weight:700;
-    font-size:clamp(11px,1.35vw,15px);letter-spacing:.05em;text-align:center;line-height:1.2;
-    color:#fff5df;text-shadow:0 0 12px var(--c1),0 2px 5px #000;max-width:100%;
-    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .card .stars{font-size:clamp(7px,.85vw,10px);letter-spacing:.08em;color:#ffdf8c;
-    text-shadow:0 0 8px rgba(255,196,74,.9);white-space:nowrap}
-  .card.single .cname{font-size:clamp(20px,3vw,30px);letter-spacing:.12em}
-  .card.single .stars{font-size:14px;letter-spacing:.28em}
-  .card .burst{position:absolute;inset:0;pointer-events:none;z-index:3;
-    background:radial-gradient(circle at 50% 46%,rgba(255,255,240,.95),rgba(255,214,120,.5) 32%,transparent 70%);
-    opacity:0;animation:burstFlash .95s ease-out forwards;animation-delay:calc(var(--d,0s) + .18s)}
-  @keyframes burstFlash{0%{opacity:0;transform:scale(.4)}22%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.5)}}
 
-  .result-foot{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;
-    gap:12px;padding:10px clamp(18px,3vw,36px) calc(18px + env(safe-area-inset-bottom))}
-  .result-tip{font-size:11px;letter-spacing:.24em;color:#b9ac93;animation:tapPulse 2.4s ease-in-out infinite}
-  @keyframes tapPulse{0%,100%{opacity:.45}50%{opacity:1}}
-  .result-actions{display:flex;gap:12px;flex-wrap:wrap}
-  .rbtn{cursor:pointer;height:44px;padding:0 26px;border-radius:7px;
-    font-family:"Songti SC","STSong","Microsoft YaHei",serif;font-size:14px;font-weight:700;
-    letter-spacing:.14em;transition:.17s}
-  .rbtn.gold{border:1px solid #f6daa0;color:#4a3513;
-    background:linear-gradient(180deg,#fffdf4,#f5e4bf 55%,#dbb97e);
-    box-shadow:0 8px 26px rgba(255,194,90,.3),inset 0 1px 0 #fff}
-  .rbtn.gold:hover{transform:translateY(-2px);filter:brightness(1.04)}
-  .rbtn.ghost{border:1px solid rgba(246,214,146,.42);color:#f0e2c6;background:rgba(16,18,42,.86)}
-  .rbtn.ghost:hover{border-color:#ffe0a0;background:rgba(54,44,82,.92)}
+<div class="loader svelte-o4a6oh"><div class="content svelte-o4a6oh"><div class="progress svelte-o4a6oh"><div class="icon"><i class="gi-pyro"></i>
+					<i class="gi-hydro"></i>
+					<i class="gi-anemo"></i>
+					<i class="gi-electro"></i>
+					<i class="gi-dendro"></i>
+					<i class="gi-cryo"></i>
+					<i class="gi-geo"></i></div>
+				<div class="blend svelte-o4a6oh"><div class="unfilled svelte-o4a6oh"></div>
+					<div class="filled animate svelte-o4a6oh" style="width:-1.00%"></div></div></div>
 
-  /* ============ 抽屉 ============ */
-  .mask{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.62);opacity:0;pointer-events:none;transition:opacity .28s}
-  .mask.open{opacity:1;pointer-events:auto}
-  .drawer{position:fixed;z-index:30;right:0;top:0;bottom:0;width:min(430px,94vw);
-    background:rgba(10,13,30,.98);border-left:1px solid rgba(246,214,146,.36);
-    backdrop-filter:blur(18px);box-shadow:-16px 0 60px rgba(0,0,0,.6);
-    transform:translateX(105%);transition:transform .32s cubic-bezier(.16,1,.3,1);
-    display:flex;flex-direction:column;padding:22px}
-  .drawer.open{transform:translateX(0)}
-  .drawer .dhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;
-    border-bottom:1px solid rgba(246,214,146,.24);padding-bottom:12px}
-  .drawer h2{font-family:"Songti SC","STSong",serif;font-size:19px;letter-spacing:.18em;color:#ffe3a8}
-  .drawer .x{border:none;background:none;color:#b8ab92;font-size:20px;cursor:pointer;line-height:1;padding:2px 6px}
-  .drawer .x:hover{color:#ffe0a2}
-  .drawer .tip{font-size:12px;color:#a8a0b8;line-height:1.8;margin:12px 0}
-  .drawer textarea{flex:1;min-height:180px;resize:none;padding:12px;border-radius:6px;
-    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#f3efff;
-    font:14px/1.8 "PingFang SC","Microsoft YaHei",sans-serif;outline:none}
-  .drawer textarea:focus{border-color:#ffd06b}
-  .drawer .row{display:flex;align-items:center;gap:10px;margin:14px 0;font-size:13px;color:#d6cde8;cursor:pointer}
-  .drawer .row input{accent-color:#ffd06b;width:16px;height:16px}
-  .drawer .btns{display:flex;gap:10px;margin-top:8px}
-  .drawer .btns button{flex:1;padding:11px;border-radius:6px;border:none;cursor:pointer;font-weight:700;font-size:13px}
-  .save{background:linear-gradient(180deg,#fff6d6,#e6bd68);color:#2b1b00}
-  .close{background:rgba(255,255,255,.08);color:#e6e0f5;border:1px solid rgba(255,255,255,.16)!important}
-  .record-list{flex:1;overflow-y:auto;display:flex;flex-wrap:wrap;gap:7px;align-content:flex-start;padding:4px 0}
-  .record-list .empty{font-size:12px;color:#9a93b4}
-  .pill{padding:5px 11px;border-radius:4px;font-size:12px;font-weight:600;border:1px solid var(--border);
-    background:var(--bg);color:var(--c1);text-shadow:0 0 10px var(--glow)}
-  .detail-body{flex:1;overflow-y:auto;font-size:13px;line-height:1.9;color:#d9d0e6}
-  .detail-body h3{font-size:13px;color:#ffe0a3;letter-spacing:.12em;margin:14px 0 4px}
-  .detail-body h3:first-child{margin-top:0}
-  .detail-body p{color:#bdb3cf}
+			<div class="text connecting svelte-o4a6oh">Connecting</div>
 
-  @media(max-width:720px){
-    .topbar{padding-top:12px}
-    .wish-logo .sub{display:none}
-    .res-pill small{display:none}
-    .res-pill{height:28px;padding:0 9px 0 5px;font-size:12px}
-    .res-pill .ico{width:19px;height:19px}
-    .top-btn{height:26px;padding:0 9px;font-size:10px}
-    .pool-tabs{top:auto;bottom:calc(152px + env(safe-area-inset-bottom));transform:none;flex-direction:row;gap:6px;left:10px}
-    .pool-tab{width:50px;height:68px}
-    .pool-tab span{font-size:8px}
-    .pity-box{background:rgba(8,10,28,.72);border-radius:0 6px 6px 0}
-    .pool-stage{left:0}
-    .banner-copy{left:14px;top:86px;max-width:66vw;gap:6px}
-    .banner-title{font-size:clamp(26px,8vw,38px)}
-    .banner-desc{font-size:11px}
-    .featured{display:none}
-    .banner-art{right:-8%;width:96%;opacity:.92}
-    .bottombar{flex-direction:column;align-items:stretch;gap:8px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
-    .pity-box{padding:6px 10px;border-left-width:2px}
-    .pity-line{font-size:10px}
-    .wish-buttons{justify-content:center;gap:8px}
-    .wish-btn{height:46px;min-width:0;flex:1;font-size:14px;padding:0 10px}
-    .wish-btn .fate{width:20px;height:20px}
-    .result-head{padding-top:12px}
-    .result-list{justify-content:flex-start;align-items:center}
-    .result-tip{display:none}
-    .result-foot{justify-content:center}
-  }
-</style>
-</head>
-<body>
+			</div></div>
 
-<canvas id="sky"></canvas>
-<div class="vignette"></div>
-<canvas id="fx"></canvas>
-<div class="cine"></div>
+<main class="null" style="--screen-height: 100vh;--screen-width: undefinedpx; --genshin-font: var(--gi-global-font);">
 
-<!-- ================= 原神祈愿主界面 ================= -->
-<div class="wish-app" id="wishApp">
-  <header class="topbar">
-    <div class="wish-logo">
-      <span class="mark">✦</span>
-      <div class="txt"><h1>祈愿</h1><div class="sub">WISH · 星辉点名模拟器</div></div>
-    </div>
-    <div class="top-right">
-      <div class="res-row">
-        <div class="res-pill" title="原石"><img class="ico" src="assets/primogem.webp" alt=""><span>1600</span><small>原石</small></div>
-        <div class="res-pill" title="纠缠之缘"><img class="ico" src="assets/fate.webp" alt=""><span id="fateCount">999</span><small>纠缠之缘</small></div>
-      </div>
-      <div class="top-actions">
-        <button class="top-btn" id="recordBtn" type="button">祈愿记录</button>
-        <button class="top-btn" id="detailBtn" type="button">详情</button>
-        <button class="top-btn" id="listBtn" type="button">名单设置</button>
-      </div>
-    </div>
-  </header>
+	
+	<a href="/" class="uid" title="Try Your Luck by this Simulator"></a>
+</main>
 
-  <nav class="pool-tabs" id="poolTabs" aria-label="祈愿卡池"></nav>
 
-  <main class="pool-stage" id="poolStage">
-    <div class="stage-tint" id="stageTint"></div>
-    <div class="stage-grid"></div>
-    <div class="stage-glow" id="stageGlow"></div>
-    <div class="stage-ring"></div>
-    <div class="stage-ring r2"></div>
-    <img class="banner-art" id="bannerArt" alt="">
-    <div class="banner-copy">
-      <div class="banner-tag" id="bannerTag">角色活动祈愿</div>
-      <div class="banner-title" id="bannerTitle">司颂之泉</div>
-      <div class="banner-desc" id="bannerDesc">「为每个名字，降下一场专属的星辉。」</div>
-      <div class="banner-meta">
-        <button class="banner-btn" id="bannerDetail" type="button">祈愿详情</button>
-        <span class="banner-time" id="bannerTime">限时祈愿 · 天天可抽</span>
-      </div>
-      <div class="featured" id="featured"></div>
-    </div>
-  </main>
+		<script type="module" data-sveltekit-hydrate="1pb5y2l">
+			import { start } from "./internal/immutable/start-30ce09a6.js";
 
-  <footer class="bottombar">
-    <div class="pity-box">
-      <div class="pity-line"><span class="st">✦</span><span>名单 <b id="nameCount">10</b> 人 · 已祈愿 <b id="drawnCount">0</b> 人</span></div>
-      <div class="pity-line"><span class="st">✦</span><span>不重复模式下还可祈愿 <b id="leftCount">10</b> 次</span></div>
-      <div class="pity-small">
-        <button id="soundBtn" type="button">音效 · 开</button>
-        <button id="resetBtn" type="button">清空记录</button>
-      </div>
-    </div>
-    <div class="wish-buttons">
-      <button class="wish-btn" id="draw1" type="button">
-        <img class="fate" src="assets/fate.webp" alt=""><span>祈愿1次</span><span class="cnt">×1</span>
-      </button>
-      <button class="wish-btn" id="draw10" type="button">
-        <img class="fate" src="assets/fate.webp" alt=""><span>祈愿10次</span><span class="cnt">×10</span>
-      </button>
-    </div>
-  </footer>
-</div>
-
-<!-- ================= 祈愿结果页 ================= -->
-<div class="result-page" id="resultPage">
-  <canvas class="result-stars" id="resultStars"></canvas>
-  <div class="result-head">
-    <div class="rt"><span class="bar"></span><h2>祈愿结果</h2></div>
-    <div class="count" id="resultCount"></div>
-  </div>
-  <div class="result-list" id="resultList"></div>
-  <div class="result-foot">
-    <div class="result-tip">— 点击空白处继续 —</div>
-    <div class="result-actions">
-      <button class="rbtn gold" id="againBtn" type="button">再次祈愿</button>
-      <button class="rbtn ghost" id="backBtn" type="button">返回</button>
-    </div>
-  </div>
-</div>
-
-<div class="mask" id="mask"></div>
-
-<!-- 抽屉：名单设置 -->
-<aside class="drawer" id="drawer">
-  <div class="dhead"><h2>名单设置</h2><button class="x" id="closeBtn" type="button">✕</button></div>
-  <p class="tip">每行一个名字，自动保存在本机。每位名字对应独一无二的星辉色相（黄金角分配），祈愿结果中都会以五星卡面呈现。</p>
-  <textarea id="namesInput" spellcheck="false" placeholder="一行一个名字&#10;例如：&#10;张三&#10;李四&#10;王五"></textarea>
-  <label class="row"><input type="checkbox" id="noRepeat" checked> 不重复祈愿（已祈愿者跳过）</label>
-  <div class="btns">
-    <button class="save" id="saveBtn" type="button">保存名单</button>
-    <button class="close" id="closeBtn2" type="button">关闭</button>
-  </div>
-</aside>
-
-<!-- 抽屉：祈愿记录 -->
-<aside class="drawer" id="recordDrawer">
-  <div class="dhead"><h2>祈愿记录</h2><button class="x" id="recordClose" type="button">✕</button></div>
-  <p class="tip" id="recordTip">已祈愿的名字会记录在这里。</p>
-  <div class="record-list" id="recordList"></div>
-</aside>
-
-<!-- 抽屉：详情 -->
-<aside class="drawer" id="detailDrawer">
-  <div class="dhead"><h2>祈愿详情</h2><button class="x" id="detailClose" type="button">✕</button></div>
-  <div class="detail-body">
-    <h3>「祈愿 · 星辉点名」说明</h3>
-    <p>这是一个原神祈愿风格的点名模拟器。名单中的每一个名字都是五星角色：点击「祈愿1次」或「祈愿10次」，流星坠入星穹，被选中的名字将在金色光爆中现身。</p>
-    <h3>专属星辉</h3>
-    <p>每位名字按名单顺序获得一种独一无二的星辉色相（黄金角 137.508° 分配），相邻名字差异最大；同一名字每次出现颜色保持一致。</p>
-    <h3>祈愿规则</h3>
-    <p>「祈愿1次」抽出 1 人，「祈愿10次」抽出至多 10 人。开启「不重复祈愿」时会自动跳过已出现过的名字；剩余不足 10 人则抽出剩余全部。纠缠之缘固定显示 999，尽情祈愿。</p>
-    <h3>数据保存</h3>
-    <p>名单、已祈愿记录与开关设置仅保存在本机浏览器，可在「名单设置」「祈愿记录」中修改或清空。所有星光音效均为本机实时合成，卡池立绘与道具图标为本地素材。</p>
-  </div>
-  <div class="btns" style="margin-top:12px"><button class="save" id="detailOk" type="button">知道了</button></div>
-</aside>
-
-<script>
-(function(){
-  'use strict';
-  var DEFAULT_NAMES = ['林澈','苏晚','陈星野','顾知夏','沈墨','叶千秋','陆清明','江屿','白露','许知远'];
-  var LS_NAMES = 'czh_pick_names_v1', LS_DRAWN = 'czh_pick_drawn_v1', LS_NOREPEAT = 'czh_pick_norepeat_v1';
-  var $ = function(id){ return document.getElementById(id); };
-
-  var BANNERS = [
-    {
-      tag:'角色活动祈愿', title:'司颂之泉', desc:'「为每个名字，降下一场专属的星辉。」',
-      time:'限时祈愿 · 天天可抽', art:'assets/banner_furina.webp', tab:'assets/icon_furina.webp',
-      tint:'radial-gradient(ellipse at 66% 46%,rgba(48,110,220,.52),rgba(24,28,90,.5) 46%,rgba(8,10,30,.94) 82%)',
-      glow:'rgba(90,168,255,.34)', artGlow:'rgba(100,180,255,.42)',
-      featured:[['icon_furina','5★ 芙宁娜',1],['icon_hutao','4★ 胡桃',0],['icon_nahida','4★ 纳西妲',0],['icon_kazuha','4★ 万叶',0]]
-    },
-    {
-      tag:'角色活动祈愿', title:'白鹭之庭', desc:'「霜雪落在星海之上，名字便有了颜色。」',
-      time:'限时祈愿 · 天天可抽', art:'assets/banner_ayaka.webp', tab:'assets/icon_ayaka.webp',
-      tint:'radial-gradient(ellipse at 66% 46%,rgba(60,130,190,.48),rgba(32,38,100,.5) 46%,rgba(8,10,30,.94) 82%)',
-      glow:'rgba(120,205,255,.3)', artGlow:'rgba(140,215,255,.4)',
-      featured:[['icon_ayaka','5★ 绫华',1],['icon_yelan','4★ 夜兰',0],['icon_nahida','4★ 纳西妲',0],['icon_kazuha','4★ 万叶',0]]
-    },
-    {
-      tag:'常驻祈愿', title:'奔行世间', desc:'「长路尽头，总有一颗星为你亮着。」',
-      time:'常驻祈愿 · 永不落幕', art:'assets/banner_zhongli.webp', tab:'assets/banner_zhongli.webp',
-      tint:'radial-gradient(ellipse at 66% 46%,rgba(168,116,52,.48),rgba(64,38,72,.5) 46%,rgba(8,10,30,.94) 82%)',
-      glow:'rgba(255,196,98,.3)', artGlow:'rgba(240,186,98,.36)',
-      featured:[['icon_hutao','5★ 胡桃',1],['icon_yelan','4★ 夜兰',0],['icon_kazuha','4★ 万叶',0],['icon_nahida','4★ 纳西妲',0]]
-    }
-  ];
-  var bannerIdx = 0;
-
-  var sky = $('sky'), fx = $('fx'), rs = $('resultStars');
-  var sctx = sky.getContext('2d'), fctx = fx.getContext('2d'), rctx = rs.getContext('2d');
-  var W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
-
-  var names = load(LS_NAMES, DEFAULT_NAMES);
-  var drawn = load(LS_DRAWN, []);
-  var noRepeat = load(LS_NOREPEAT, true);
-  var soundOn = true, busy = false, audioCtx = null, lastCount = 1;
-
-  function load(key, def){
-    try{ var v = JSON.parse(localStorage.getItem(key)); return v === null ? def : v; }
-    catch(e){ return def; }
-  }
-  function save(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
-
-  /* 黄金角色相：名单中每个名字颜色都不同 */
-  function colorOf(i){
-    var h = Math.round((20 + i * 137.508) % 360), h2 = (h + 48) % 360;
-    return {
-      c1:'hsl(' + h + ',100%,78%)', c2:'hsl(' + h2 + ',95%,64%)',
-      glow:'hsla(' + h + ',100%,65%,.6)', border:'hsla(' + h + ',100%,76%,.55)',
-      bg:'hsla(' + h + ',90%,55%,.16)'
-    };
-  }
-  function colorForName(n){
-    var i = names.indexOf(n);
-    return colorOf(i < 0 ? 0 : i);
-  }
-  function styleVars(el, c){
-    el.style.setProperty('--c1', c.c1); el.style.setProperty('--c2', c.c2);
-    el.style.setProperty('--glow', c.glow); el.style.setProperty('--border', c.border);
-    el.style.setProperty('--bg', c.bg);
-  }
-
-  /* ============ 卡池渲染 ============ */
-  function renderTabs(){
-    var box = $('poolTabs'); box.replaceChildren();
-    BANNERS.forEach(function(b, i){
-      var el = document.createElement('button');
-      el.type = 'button'; el.className = 'pool-tab' + (i === bannerIdx ? ' active' : '');
-      el.title = b.tag + ' · ' + b.title;
-      var im = document.createElement('img'); im.src = b.tab; im.alt = '';
-      var sp = document.createElement('span'); sp.textContent = b.title;
-      el.appendChild(im); el.appendChild(sp);
-      el.addEventListener('click', function(){ selectBanner(i); });
-      box.appendChild(el);
-    });
-  }
-  function selectBanner(i){
-    if(busy) return;
-    if(i === bannerIdx && $('bannerArt').getAttribute('src')) return;
-    bannerIdx = i;
-    var b = BANNERS[i];
-    $('stageTint').style.background = b.tint;
-    $('stageGlow').style.background = 'radial-gradient(circle,' + b.glow + ' 0%,transparent 66%)';
-    $('bannerArt').style.setProperty('--artGlow', b.artGlow);
-    $('bannerArt').src = b.art;
-    $('bannerTag').textContent = b.tag;
-    $('bannerTitle').textContent = b.title;
-    $('bannerDesc').textContent = b.desc;
-    $('bannerTime').textContent = b.time;
-    var f = $('featured'); f.replaceChildren();
-    b.featured.forEach(function(it){
-      var d = document.createElement('div');
-      d.className = 'fi' + (it[2] ? ' r5' : '');
-      var im = document.createElement('img'); im.src = 'assets/' + it[0] + '.webp'; im.alt = '';
-      var lb = document.createElement('b'); lb.textContent = it[2] ? '★★★★★' : '★★★★';
-      d.appendChild(im); d.appendChild(lb); f.appendChild(d);
-    });
-    renderTabs();
-  }
-
-  /* ============ 背景星空 ============ */
-  var stars = [], dust = [];
-  function initStars(){
-    stars = []; dust = [];
-    var count = Math.min(280, Math.floor(W * H / 4800));
-    for(var i = 0; i < count; i++){
-      stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.5+.3,
-        a:Math.random()*.7+.2,sp:Math.random()*1.4+.5,ph:Math.random()*Math.PI*2});
-    }
-    for(var j = 0; j < 42; j++){
-      dust.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.8+.5,
-        vy:Math.random()*.32+.1,vx:(Math.random()-.5)*.18,a:Math.random()*.45+.15,
-        ph:Math.random()*Math.PI*2});
-    }
-  }
-  function resize(){
-    W = window.innerWidth; H = window.innerHeight;
-    [[sky,sctx],[fx,fctx],[rs,rctx]].forEach(function(p){
-      p[0].width = W*DPR; p[0].height = H*DPR;
-      p[0].style.width = W+'px'; p[0].style.height = H+'px';
-      p[1].setTransform(DPR,0,0,DPR,0,0);
-    });
-    initStars();
-  }
-  window.addEventListener('resize', resize);
-  resize();
-
-  /* ============ 演出状态 ============ */
-  var meteor = null, particles = [], rings = [], beams = [], flashV = 0, shake = 0;
-  var warpActive = false, warpStart = 0, warpDur = 900;
-  var warpLines = [];
-  for(var wi = 0; wi < 96; wi++){
-    warpLines.push({a:Math.random()*Math.PI*2,sp:Math.random()*1.7+.6,off:Math.random(),w:Math.random()*1.6+.5});
-  }
-  var pendingResults = null;
-  var focus = {x:W*.5,y:H*.46};
-  function burstPoint(){ return {x:W*.52,y:H*.46}; }
-
-  function spawnBurst(cx, cy, colors){
-    flashV = 1; shake = 18;
-    for(var k = 0; k < 5; k++){
-      rings.push({x:cx,y:cy,r:8,max:Math.max(W,H)*(.45+k*.15),a:.95-k*.13,w:3.4-k*.45,
-        color:k%2 ? colors[0] : '#ffd98a'});
-    }
-    beams.push({x:cx,y:cy,life:1.8,age:0,color:'#ffe9b8'});
-    beams.push({x:cx,y:cy,life:1.4,age:0,color:colors[0]});
-    var n = 220;
-    for(var i = 0; i < n; i++){
-      var ang = Math.random()*Math.PI*2, sp = Math.random()*12+2;
-      var gold = Math.random() < .6;
-      var c = colors[Math.floor(Math.random()*colors.length)];
-      particles.push({x:cx,y:cy,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp-1.4,
-        r:Math.random()*3.2+1,life:1,decay:Math.random()*.012+.006,
-        color:gold ? (Math.random()<.5?'#fff0bd':'#ffc35c') : c,
-        grav:.055,spark:Math.random()<.3});
-    }
-    for(var j = 0; j < 40; j++){
-      particles.push({x:cx+(Math.random()-.5)*70,y:cy+(Math.random()-.5)*70,
-        vx:(Math.random()-.5)*2,vy:-(Math.random()*5+2),r:Math.random()*2+1.2,
-        life:1,decay:.008,color:'#fff9e4',grav:-.012,spark:true});
-    }
-  }
-
-  function drawStars(ctx, t){
-    ctx.clearRect(0,0,W,H);
-    for(var i = 0; i < stars.length; i++){
-      var s = stars[i], a = s.a*(.55+.45*Math.sin(t*.001*s.sp+s.ph));
-      ctx.fillStyle = document.body.classList.contains('result-open')
-        ? 'rgba(255,240,210,' + a.toFixed(3) + ')'
-        : 'rgba(255,246,224,' + a.toFixed(3) + ')';
-      ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill();
-    }
-  }
-
-  function drawFrame(now){
-    /* 背景星空 */
-    var g = sctx.createLinearGradient(0,0,0,H);
-    g.addColorStop(0,'#080d28'); g.addColorStop(.46,'#181343'); g.addColorStop(1,'#050714');
-    sctx.fillStyle = g; sctx.fillRect(0,0,W,H);
-    var cx = W*.54, cy = H*.44;
-    var rad = sctx.createRadialGradient(cx,cy,10,cx,cy,Math.max(W,H)*.62);
-    var pulse = .5 + .5*Math.sin(now*.0009);
-    rad.addColorStop(0,'rgba(120,98,216,' + (.16+pulse*.06) + ')');
-    rad.addColorStop(.48,'rgba(70,52,150,.09)');
-    rad.addColorStop(1,'rgba(0,0,0,0)');
-    sctx.fillStyle = rad; sctx.fillRect(0,0,W,H);
-    var gold = sctx.createRadialGradient(W*.55,H*1.02,10,W*.55,H*1.02,Math.max(W,H)*.55);
-    gold.addColorStop(0,'rgba(255,190,96,.16)'); gold.addColorStop(1,'rgba(255,190,96,0)');
-    sctx.fillStyle = gold; sctx.fillRect(0,0,W,H);
-    var speed = warpActive ? 2.4 : 1;
-    for(var i=0;i<stars.length;i++){
-      var s = stars[i], a = s.a*(.55+.45*Math.sin(now*.001*s.sp+s.ph));
-      sctx.fillStyle = 'rgba(255,246,224,' + a.toFixed(3) + ')';
-      sctx.beginPath(); sctx.arc(s.x,s.y,s.r,0,Math.PI*2); sctx.fill();
-    }
-    for(var j=0;j<dust.length;j++){
-      var d = dust[j];
-      d.y += d.vy*speed; d.x += d.vx + Math.sin(now*.0007+d.ph)*.12;
-      if(d.y > H+5){ d.y = -5; d.x = Math.random()*W; }
-      sctx.fillStyle = 'rgba(255,222,150,' + (d.a*(.6+.4*Math.sin(now*.002+d.ph))).toFixed(3) + ')';
-      sctx.beginPath(); sctx.arc(d.x,d.y,d.r,0,Math.PI*2); sctx.fill();
-    }
-    if(document.body.classList.contains('result-open')) drawStars(rctx, now);
-
-    /* 前景演出 */
-    fctx.clearRect(0,0,W,H);
-    fctx.save();
-    if(warpActive){
-      var wt = Math.max(0,Math.min(1,(now-warpStart)/warpDur));
-      var fade = Math.min(1,wt*1.6);
-      fctx.save(); fctx.translate(focus.x,focus.y);
-      for(var k2=0;k2<warpLines.length;k2++){
-        var wl = warpLines[k2];
-        var dist = ((now*.0011*wl.sp + wl.off) % 1);
-        var r1 = dist*dist*Math.max(W,H)*1.05;
-        var r2 = r1 + 30 + dist*260;
-        fctx.strokeStyle = 'rgba(255,244,210,' + (fade*dist*.85).toFixed(3) + ')';
-        fctx.lineWidth = wl.w + dist*1.5;
-        fctx.beginPath();
-        fctx.moveTo(Math.cos(wl.a)*r1,Math.sin(wl.a)*r1);
-        fctx.lineTo(Math.cos(wl.a)*r2,Math.sin(wl.a)*r2);
-        fctx.stroke();
-      }
-      var wgR = Math.max(2,Math.max(W,H)*.4*(.4+wt*.6));
-      var wg = fctx.createRadialGradient(0,0,4,0,0,wgR);
-      wg.addColorStop(0,'rgba(255,246,220,' + (.44*fade).toFixed(3) + ')');
-      wg.addColorStop(.5,'rgba(170,150,255,' + (.22*fade).toFixed(3) + ')');
-      wg.addColorStop(1,'rgba(0,0,0,0)');
-      fctx.fillStyle = wg; fctx.beginPath(); fctx.arc(0,0,Math.max(W,H),0,Math.PI*2); fctx.fill();
-      fctx.restore();
-      if(wt >= 1){ warpActive = false; launchMeteor(); }
-    }
-    if(shake > .3){
-      fctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
-      shake *= .88;
-    }
-    if(flashV > .01){
-      fctx.fillStyle = 'rgba(255,250,232,' + flashV.toFixed(3) + ')';
-      fctx.fillRect(-20,-20,W+40,H+40);
-      flashV *= .86;
-    }
-    for(var b=beams.length-1;b>=0;b--){
-      var bm = beams[b]; bm.age += .016;
-      var p = bm.age/bm.life;
-      if(p >= 1){ beams.splice(b,1); continue; }
-      var alpha = Math.sin(p*Math.PI)*.58;
-      var bw = Math.max(W,H)*.16*(1-p*.5);
-      var lg = fctx.createLinearGradient(bm.x-bw,0,bm.x+bw,0);
-      lg.addColorStop(0,'rgba(255,210,110,0)');
-      lg.addColorStop(.5,'rgba(255,242,196,' + alpha.toFixed(3) + ')');
-      lg.addColorStop(1,'rgba(255,210,110,0)');
-      fctx.fillStyle = lg; fctx.fillRect(bm.x-bw,0,bw*2,H);
-      fctx.save(); fctx.translate(bm.x,bm.y); fctx.rotate(p*.35);
-      for(var s2=0;s2<16;s2++){
-        fctx.rotate(Math.PI/8);
-        var rg = fctx.createLinearGradient(0,0,0,Math.max(W,H));
-        rg.addColorStop(0,'rgba(255,235,175,' + (alpha*.72).toFixed(3) + ')');
-        rg.addColorStop(1,'rgba(255,210,110,0)');
-        fctx.fillStyle = rg;
-        fctx.beginPath(); fctx.moveTo(-6,0); fctx.lineTo(6,0);
-        fctx.lineTo(30,Math.max(W,H)); fctx.lineTo(-30,Math.max(W,H));
-        fctx.closePath(); fctx.fill();
-      }
-      fctx.restore();
-    }
-    for(var r=rings.length-1;r>=0;r--){
-      var ring = rings[r];
-      ring.r += (ring.max-ring.r)*.085+4; ring.a *= .955;
-      if(ring.a < .02 || ring.r > ring.max){ rings.splice(r,1); continue; }
-      fctx.strokeStyle = ring.color; fctx.globalAlpha = ring.a; fctx.lineWidth = ring.w;
-      fctx.shadowColor = ring.color; fctx.shadowBlur = 18;
-      fctx.beginPath(); fctx.arc(ring.x,ring.y,ring.r,0,Math.PI*2); fctx.stroke();
-      fctx.shadowBlur = 0; fctx.globalAlpha = 1;
-    }
-    if(meteor){
-      var m = meteor, t = Math.min(1,(now-m.start)/m.dur);
-      var ease = t*t*(3-2*t);
-      var x = m.x0+(m.x1-m.x0)*ease, y = m.y0+(m.y1-m.y0)*ease;
-      var tx = m.x0+(m.x1-m.x0)*Math.max(0,ease-.28), ty = m.y0+(m.y1-m.y0)*Math.max(0,ease-.28);
-      var mg = fctx.createLinearGradient(tx,ty,x,y);
-      mg.addColorStop(0,'rgba(255,200,100,0)');
-      mg.addColorStop(.55,'rgba(255,224,146,.7)');
-      mg.addColorStop(1,'rgba(255,255,244,1)');
-      fctx.strokeStyle = mg; fctx.lineWidth = 8; fctx.lineCap = 'round';
-      fctx.shadowColor = '#ffd06b'; fctx.shadowBlur = 30;
-      fctx.beginPath(); fctx.moveTo(tx,ty); fctx.lineTo(x,y); fctx.stroke();
-      fctx.fillStyle = '#fffdf4';
-      fctx.beginPath(); fctx.arc(x,y,8,0,Math.PI*2); fctx.fill();
-      fctx.save(); fctx.translate(x,y); fctx.fillStyle = 'rgba(255,246,210,.9)';
-      for(var ms=0; ms<4; ms++){
-        fctx.rotate(Math.PI/2);
-        fctx.beginPath(); fctx.moveTo(0,0); fctx.lineTo(-3,-3); fctx.lineTo(0,-24); fctx.lineTo(3,-3);
-        fctx.closePath(); fctx.fill();
-      }
-      fctx.restore();
-      fctx.shadowBlur = 0;
-      for(var sk=0; sk<3; sk++){
-        particles.push({x:x+(Math.random()-.5)*16,y:y+(Math.random()-.5)*16,
-          vx:(Math.random()-.5)*2.4-(m.x1-m.x0)*.002,vy:(Math.random()-.5)*2.4-(m.y1-m.y0)*.002,
-          r:Math.random()*2+1,life:1,decay:.035+Math.random()*.02,
-          color:Math.random()<.5?'#fff3c8':'#ffc86a',grav:.02,spark:Math.random()<.5});
-      }
-      if(t >= 1){
-        meteor = null;
-        spawnBurst(m.x1,m.y1,['#ffd473','#ffe9b8']);
-        playBurst();
-        setTimeout(function(){ showResult(pendingResults || []); }, 620);
-      }
-    }
-    for(var p2=particles.length-1;p2>=0;p2--){
-      var q = particles[p2];
-      q.x += q.vx; q.y += q.vy; q.vy += q.grav; q.vx *= .988; q.vy *= .988;
-      q.life -= q.decay;
-      if(q.life <= 0){ particles.splice(p2,1); continue; }
-      fctx.globalAlpha = Math.max(0,q.life); fctx.fillStyle = q.color;
-      fctx.shadowColor = q.color; fctx.shadowBlur = q.spark ? 14 : 6;
-      if(q.spark){
-        fctx.save(); fctx.translate(q.x,q.y); fctx.rotate(now*.004);
-        fctx.beginPath();
-        for(var k3=0;k3<4;k3++){
-          fctx.rotate(Math.PI/2);
-          fctx.moveTo(0,0); fctx.lineTo(-q.r*.35,-q.r*.35);
-          fctx.lineTo(0,-q.r*3.2); fctx.lineTo(q.r*.35,-q.r*.35);
-        }
-        fctx.closePath(); fctx.fill(); fctx.restore();
-      }else{
-        fctx.beginPath(); fctx.arc(q.x,q.y,q.r,0,Math.PI*2); fctx.fill();
-      }
-      fctx.shadowBlur = 0; fctx.globalAlpha = 1;
-    }
-    fctx.restore();
-    requestAnimationFrame(drawFrame);
-  }
-  requestAnimationFrame(drawFrame);
-
-  /* ============ 音效 ============ */
-  function ac(){
-    if(!audioCtx){ try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ return null; } }
-    if(audioCtx.state === 'suspended') audioCtx.resume();
-    return audioCtx;
-  }
-  function tone(freq,dur,type,vol,delay,slideTo){
-    if(!soundOn) return;
-    var c = ac(); if(!c) return;
-    var o = c.createOscillator(), gn = c.createGain(), st = c.currentTime+(delay||0);
-    o.type = type||'sine'; o.frequency.setValueAtTime(freq,st);
-    if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,st+dur);
-    gn.gain.setValueAtTime(.0001,st);
-    gn.gain.exponentialRampToValueAtTime(vol||.12,st+.02);
-    gn.gain.exponentialRampToValueAtTime(.0001,st+dur);
-    o.connect(gn); gn.connect(c.destination); o.start(st); o.stop(st+dur+.02);
-  }
-  function playWarp(){ tone(180,.88,'sawtooth',.032,0,1700); tone(520,.85,'sine',.028,0,2700); }
-  function playMeteor(){ tone(260,.72,'sawtooth',.04,0,1500); tone(500,.7,'sine',.03,0,2300); }
-  function playBurst(){
-    tone(110,.6,'triangle',.18,0,55);
-    [523.25,659.25,783.99,1046.5].forEach(function(f,i){ tone(f,1.15,'sine',.09,i*.055); });
-    tone(1568,1.45,'triangle',.05,.22);
-  }
-
-  /* ============ 数据刷新 ============ */
-  function remainingPool(){ return names.filter(function(n){ return !noRepeat || drawn.indexOf(n) < 0; }); }
-  function renderCounts(){
-    $('fateCount').textContent = '999';
-    $('nameCount').textContent = names.length;
-    $('drawnCount').textContent = drawn.filter(function(n){ return names.indexOf(n) >= 0; }).length;
-    $('leftCount').textContent = noRepeat ? remainingPool().length : '∞';
-  }
-  function renderRecord(){
-    var box = $('recordList'); box.replaceChildren();
-    if(!drawn.length){
-      var e = document.createElement('div'); e.className = 'empty';
-      e.textContent = '还没有祈愿记录'; box.appendChild(e);
-      $('recordTip').textContent = '已祈愿的名字会记录在这里。';
-      return;
-    }
-    $('recordTip').textContent = '已祈愿 ' + drawn.length + ' 位（按祈愿顺序）。';
-    drawn.forEach(function(n){
-      var el = document.createElement('span'); el.className = 'pill'; el.textContent = n;
-      styleVars(el, colorForName(n)); box.appendChild(el);
-    });
-  }
-
-  /* ============ 祈愿流程 ============ */
-  function launchMeteor(){
-    playMeteor();
-    meteor = {start:performance.now(),dur:760,x0:W*.94,y0:-60,x1:focus.x,y1:focus.y};
-  }
-
-  function startDraw(count){
-    if(busy) return;
-    var pool = remainingPool();
-    if(!pool.length){
-      alert('名单已全部祈愿完，请在「名单设置」或「清空记录」中重置后再来。');
-      return;
-    }
-    var take = Math.min(count,pool.length);
-    lastCount = count;
-    var copy = pool.slice();
-    for(var i=copy.length-1;i>0;i--){
-      var j = Math.floor(Math.random()*(i+1)), t = copy[i]; copy[i] = copy[j]; copy[j] = t;
-    }
-    pendingResults = copy.slice(0,take);
-    busy = true;
-    closeAllDrawers();
-    document.body.classList.remove('result-open');
-    document.body.classList.add('drawing');
-    $('draw1').disabled = true; $('draw10').disabled = true;
-    focus = burstPoint();
-    warpActive = true; warpStart = performance.now();
-    playWarp();
-  }
-
-  /* 星辉徽记 SVG：每个名字专属颜色 + 不同星芒形态 */
-  function sigilSVG(idx){
-    var rn = 4 + (idx % 5), rot = (idx * 24) % 360;
-    var petals = '';
-    for(var k=0;k<rn;k++){
-      petals += '<path d="M0 0 L' + (-6-2*(k%2)) + ' -34 L0 -46 L' + (6+2*(k%2)) + ' -34 Z" transform="rotate('
-        + (k*360/rn) + ')" fill="currentColor" opacity="' + (.65+(k%2)*.3) + '"/>';
-    }
-    return '<svg viewBox="-50 -50 100 100" aria-hidden="true" style="transform:rotate('
-      + rot + 'deg)">' + petals + '<circle cx="0" cy="0" r="11" fill="#fff9e8"/>'
-      + '<circle cx="0" cy="0" r="5" fill="currentColor"/></svg>';
-  }
-
-  function showResult(picked){
-    var list = $('resultList'); list.replaceChildren();
-    var single = picked.length === 1;
-    $('resultCount').textContent = single ? '祈愿 1 次 · 获得 1 位' : ('祈愿 10 次 · 获得 ' + picked.length + ' 位');
-    picked.forEach(function(name, idx){
-      var c = colorForName(name), ci = Math.max(0, names.indexOf(name));
-      var card = document.createElement('article');
-      card.className = 'card' + (single ? ' single' : '');
-      styleVars(card, c);
-      card.style.setProperty('--d', (idx*.085)+'s');
-
-      var inner = document.createElement('div'); inner.className = 'inner';
-      var top = document.createElement('div'); top.className = 'ctop';
-      top.innerHTML = '<span class="gem">✦</span><span>星辉</span>';
-      var av = document.createElement('div'); av.className = 'avatar';
-      var sig = document.createElement('div'); sig.className = 'sigil';
-      sig.innerHTML = sigilSVG(ci);
-      av.appendChild(sig);
-      var nm = document.createElement('div'); nm.className = 'cname'; nm.textContent = name;
-      var st = document.createElement('div'); st.className = 'stars'; st.textContent = '★★★★★';
-      inner.appendChild(top); inner.appendChild(av); inner.appendChild(nm); inner.appendChild(st);
-      card.appendChild(inner);
-      var bu = document.createElement('div'); bu.className = 'burst'; card.appendChild(bu);
-      list.appendChild(card);
-
-      if(drawn.indexOf(name) < 0){ drawn.push(name); }
-    });
-    save(LS_DRAWN, drawn);
-    renderRecord(); renderCounts();
-    busy = false;
-    $('draw1').disabled = false; $('draw10').disabled = false;
-    document.body.classList.remove('drawing');
-    document.body.classList.add('result-open');
-    list.scrollLeft = 0;
-  }
-
-  function closeResult(){
-    if(!document.body.classList.contains('result-open')) return;
-    document.body.classList.remove('result-open');
-  }
-
-  /* ============ 抽屉 ============ */
-  function openDrawer(el){
-    closeAllDrawers();
-    el.classList.add('open'); $('mask').classList.add('open');
-  }
-  function closeAllDrawers(){
-    ['drawer','recordDrawer','detailDrawer'].forEach(function(id){ $(id).classList.remove('open'); });
-    $('mask').classList.remove('open');
-  }
-
-  /* ============ 事件 ============ */
-  $('draw1').addEventListener('click', function(){ startDraw(1); });
-  $('draw10').addEventListener('click', function(){ startDraw(10); });
-  $('againBtn').addEventListener('click', function(){
-    var c = lastCount || 1;
-    closeResult();
-    setTimeout(function(){ startDraw(c); }, 240);
-  });
-  $('backBtn').addEventListener('click', closeResult);
-  $('resultPage').addEventListener('click', function(e){
-    if(e.target === $('resultPage') || e.target.className === 'result-list') closeResult();
-  });
-
-  $('listBtn').addEventListener('click', function(){
-    $('namesInput').value = names.join('\n');
-    $('noRepeat').checked = noRepeat;
-    openDrawer($('drawer'));
-  });
-  $('saveBtn').addEventListener('click', function(){
-    var arr = $('namesInput').value.split(/\r?\n/).map(function(s){ return s.trim(); }).filter(Boolean);
-    if(!arr.length){ alert('名单不能为空'); return; }
-    names = arr; save(LS_NAMES, names);
-    noRepeat = $('noRepeat').checked; save(LS_NOREPEAT, noRepeat);
-    drawn = drawn.filter(function(n){ return names.indexOf(n) >= 0; });
-    save(LS_DRAWN, drawn);
-    renderCounts(); renderRecord(); closeAllDrawers();
-  });
-  $('closeBtn').addEventListener('click', closeAllDrawers);
-  $('closeBtn2').addEventListener('click', closeAllDrawers);
-  $('recordBtn').addEventListener('click', function(){ renderRecord(); openDrawer($('recordDrawer')); });
-  $('recordClose').addEventListener('click', closeAllDrawers);
-  $('detailBtn').addEventListener('click', function(){ openDrawer($('detailDrawer')); });
-  $('bannerDetail').addEventListener('click', function(){ openDrawer($('detailDrawer')); });
-  $('detailClose').addEventListener('click', closeAllDrawers);
-  $('detailOk').addEventListener('click', closeAllDrawers);
-  $('mask').addEventListener('click', closeAllDrawers);
-  $('soundBtn').addEventListener('click', function(){
-    soundOn = !soundOn;
-    $('soundBtn').textContent = soundOn ? '音效 · 开' : '音效 · 关';
-  });
-  $('resetBtn').addEventListener('click', function(){
-    if(!drawn.length) return;
-    if(!confirm('确定清空所有祈愿记录吗？')) return;
-    drawn = []; save(LS_DRAWN, drawn);
-    renderCounts(); renderRecord();
-  });
-  document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape'){ closeAllDrawers(); closeResult(); }
-  });
-
-  selectBanner(0);
-  renderCounts();
-  renderRecord();
-})();
-</script>
-</body>
+			start({
+				env: {},
+				hydrate: {
+					status: 200,
+					error: null,
+					node_ids: [0, 2],
+					params: {},
+					route: {"id":"/"},
+					data: [null,null],
+					form: null
+				},
+				paths: {"base":"","assets":""},
+				target: document.querySelector('[data-sveltekit-hydrate="1pb5y2l"]').parentNode,
+				trailing_slash: "never"
+			});
+		</script>
+	</div>
+	</body>
 </html>
