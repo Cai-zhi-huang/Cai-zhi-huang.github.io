@@ -1,0 +1,33 @@
+{
+  "name": "genshin-wish-simulator",
+  "version": "1.0.0",
+  "description": "原神祈愿模拟器 · 桌面应用",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "35.7.5",
+    "electron-builder": "26.0.12"
+  },
+  "build": {
+    "appId": "com.czh.genshinwish",
+    "productName": "原神祈愿模拟器",
+    "asar": false,
+    "files": [
+      "main.js",
+      "wish_icon.ico",
+      "pick/**/*"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "wish_icon.ico",
+      "artifactName": "原神祈愿模拟器.exe"
+    },
+    "portable": {
+      "artifactName": "原神祈愿模拟器.exe"
+    }
+  }
+}
