@@ -3,90 +3,618 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>下载 · CZH 的博客</title>
+<meta name="description" content="CZH 的下载管理器：原神祈愿模拟器、卸载管理器、Frostgrove 模组与服务器配置包，支持多镜像、搜索与 SHA-256 校验。">
+<title>下载管理器 · CZH 的小站</title>
 <style>
-  :root{ --bg:#0f1115; --card:#1a1d24; --fg:#e6e6e6; --muted:#9aa0a6; --accent:#4f8cff; }
+  :root{
+    --bg:#0e1016; --bg2:#12151d; --card:#181c25; --card2:#1e2330; --line:#2a3040;
+    --fg:#e8ebf2; --muted:#9099aa; --dim:#6b7486;
+    --accent:#5b8cff; --accent2:#7aa2ff; --ok:#34d399; --warn:#e5b567;
+    --radius:16px;
+    --shadow:0 18px 40px -18px rgba(0,0,0,.7);
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#f4f6fb; --bg2:#eef1f8; --card:#ffffff; --card2:#f3f5fb; --line:#e2e7f2;
+      --fg:#182033; --muted:#5b6579; --dim:#7c869a;
+      --shadow:0 18px 40px -22px rgba(24,32,51,.35);
+    }
+  }
   *{box-sizing:border-box}
-  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--fg);line-height:1.6}
-  .wrap{max-width:760px;margin:0 auto;padding:48px 20px}
-  h1{font-size:28px;margin:0 0 8px}
-  .sub{color:var(--muted);margin:0 0 32px}
-  .card{background:var(--card);border:1px solid #2a2e37;border-radius:14px;padding:20px 22px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-  .meta b{font-size:16px}
-  .meta p{margin:4px 0 0;color:var(--muted);font-size:13px}
-  a.dl{background:var(--accent);color:#fff;text-decoration:none;padding:10px 18px;border-radius:10px;font-size:14px;white-space:nowrap}
-  a.dl:hover{opacity:.9}
-  .back{display:inline-block;margin-top:24px;color:var(--muted);text-decoration:none;font-size:14px}
-  .note{margin:0 0 24px;padding:12px 14px;border-radius:11px;font-size:12.5px;line-height:1.7;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.22);color:#d4b06a}
-  .note b{color:#f0c674}
+  html,body{margin:0}
+  body{
+    min-height:100vh; background:
+      radial-gradient(1100px 480px at 12% -8%, rgba(91,140,255,.20), transparent 60%),
+      radial-gradient(900px 420px at 92% 0%, rgba(124,92,255,.14), transparent 62%),
+      var(--bg);
+    color:var(--fg); line-height:1.6;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  button{font:inherit;color:inherit;cursor:pointer}
+  .wrap{max-width:960px;margin:0 auto;padding:40px 20px 56px}
+
+  /* 顶部 */
+  .top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+  .title-row{display:flex;align-items:center;gap:12px}
+  .logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none;
+    background:linear-gradient(140deg,var(--accent),#8f6bff);box-shadow:0 8px 22px -8px rgba(91,140,255,.8);color:#fff}
+  h1{font-size:26px;margin:0;letter-spacing:.01em}
+  .sub{color:var(--muted);font-size:13.5px;margin:4px 0 0}
+  .stats{font-size:12.5px;color:var(--muted);margin:0}
+
+  /* 搜索与筛选 */
+  .toolbar{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+  .search{position:relative}
+  .search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--dim);pointer-events:none}
+  .search input{
+    width:100%;padding:12px 44px 12px 40px;border-radius:12px;border:1px solid var(--line);
+    background:var(--card);color:var(--fg);font-size:14px;outline:none;
+    transition:border-color .2s,box-shadow .2s;
+  }
+  .search input::placeholder{color:var(--dim)}
+  .search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(91,140,255,.22)}
+  .clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:0;border-radius:8px;background:transparent;color:var(--dim);display:none;place-items:center}
+  .clear:hover{background:var(--card2);color:var(--fg)}
+  .search.has-value .clear{display:grid}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{
+    border:1px solid var(--line);background:var(--card);color:var(--muted);
+    padding:7px 13px;border-radius:999px;font-size:13px;transition:all .18s;
+  }
+  .chip:hover{color:var(--fg);border-color:var(--accent)}
+  .chip.on{background:rgba(91,140,255,.16);border-color:var(--accent);color:var(--accent2);font-weight:600}
+  .chip .n{opacity:.65;margin-left:4px;font-weight:400}
+
+  /* 卡片 */
+  .list{display:flex;flex-direction:column;gap:14px}
+  .card{
+    background:linear-gradient(180deg,var(--card),var(--bg2));
+    border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;
+    box-shadow:var(--shadow);animation:rise .45s cubic-bezier(.22,1,.36,1) backwards;
+    transition:border-color .2s,transform .2s;
+  }
+  .card:hover{border-color:#3a4a72;transform:translateY(-2px)}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .card-head{display:flex;align-items:flex-start;gap:14px}
+  .ico{width:44px;height:44px;border-radius:12px;flex:none;display:grid;place-items:center;color:#fff;
+    background:linear-gradient(140deg,#3b6bff,#7d5cff)}
+  .ico.game{background:linear-gradient(140deg,#18a058,#5fd38d);color:#08240f}
+  .ico.server{background:linear-gradient(140deg,#c2761b,#f0b45a);color:#2a1703}
+  .ico.online{background:linear-gradient(140deg,#0f9bbf,#56d7ef);color:#03232b}
+  .ico svg{width:22px;height:22px}
+  .head-main{flex:1;min-width:0}
+  .name-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .name{font-size:16.5px;font-weight:700;letter-spacing:.01em}
+  .ver,.tag{font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--card2)}
+  .ver{color:var(--accent2);border-color:rgba(91,140,255,.4);background:rgba(91,140,255,.1);font-weight:600}
+  .tag.new{color:#062b1a;background:#4ade80;border-color:transparent;font-weight:700}
+  .tag.rec{color:#2a1703;background:#f0b45a;border-color:transparent;font-weight:700}
+  .desc{margin:7px 0 0;font-size:13.5px;color:var(--muted)}
+  .meta{margin:9px 0 0;display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12.5px;color:var(--dim)}
+  .meta span{display:inline-flex;align-items:center;gap:5px}
+  .meta svg{width:13px;height:13px;flex:none}
+
+  .cta{display:flex;gap:8px;align-items:center;flex:none;margin-left:8px}
+  .btn{
+    border:1px solid var(--line);background:var(--card2);color:var(--fg);
+    padding:10px 16px;border-radius:11px;font-size:13.5px;white-space:nowrap;display:inline-flex;align-items:center;gap:7px;
+    transition:all .18s;
+  }
+  .btn:hover{text-decoration:none;border-color:var(--accent);color:var(--fg)}
+  .btn svg{width:15px;height:15px}
+  .btn.primary{background:linear-gradient(135deg,var(--accent),#7d6bff);border-color:transparent;color:#fff;font-weight:700;
+    box-shadow:0 10px 22px -12px rgba(91,140,255,.95)}
+  .btn.primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  .btn.ghost{padding:8px 12px;font-size:12.5px;background:transparent;border-color:transparent;color:var(--muted)}
+  .btn.ghost:hover{background:var(--card2);border-color:var(--line);color:var(--fg)}
+  .btn.ghost[aria-expanded="true"]{color:var(--accent2)}
+
+  .panel{margin-top:14px;border-top:1px dashed var(--line);padding-top:14px;display:none}
+  .panel.open{display:block}
+  .panel h3{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--fg);letter-spacing:.04em;display:flex;align-items:center;gap:6px}
+  .panel h3 + h3{margin-top:14px}
+  .panel h3 svg{width:14px;height:14px;color:var(--accent2);flex:none}
+  .mirrors{display:flex;flex-direction:column;gap:6px}
+  .mirror{
+    display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+    border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:9px 12px;
+    transition:border-color .18s,background .18s;
+  }
+  .mirror:hover{border-color:var(--accent);background:rgba(91,140,255,.08);text-decoration:none}
+  .mirror .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none;box-shadow:0 0 0 3px rgba(52,211,153,.15)}
+  .mirror .mlabel{font-size:13px;color:var(--fg);white-space:nowrap}
+  .mirror .murl{font-size:11.5px;color:var(--dim);font-family:ui-monospace,"Cascadia Code",Consolas,monospace;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+  .mirror svg{width:14px;height:14px;color:var(--muted);flex:none}
+  .notes{margin:0;padding-left:20px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+  .hash{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;flex-wrap:wrap}
+  .hash code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:11.5px;color:var(--fg);word-break:break-all;flex:1;min-width:220px}
+  .hint{font-size:12px;color:var(--dim);margin:8px 0 0}
+  .hint code{font-family:ui-monospace,Consolas,monospace;background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--muted)}
+
+  .empty{display:none;text-align:center;padding:46px 16px;color:var(--muted);border:1px dashed var(--line);border-radius:var(--radius);background:var(--card)}
+  .empty b{display:block;color:var(--fg);font-size:15px;margin-bottom:4px}
+
+  .foot{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--dim)}
+  .foot a{color:var(--muted)}
+
+  .notice{margin:0 0 18px;padding:11px 14px;border-radius:12px;font-size:12.5px;line-height:1.75;
+    background:rgba(229,181,103,.08);border:1px solid rgba(229,181,103,.25);color:#d8b578}
+  .notice b{color:#f0c674}
+
+  #toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);opacity:0;pointer-events:none;
+    background:#0b0f1a;color:#fff;border:1px solid #2c3650;padding:10px 16px;border-radius:11px;font-size:13px;
+    box-shadow:0 14px 32px -12px rgba(0,0,0,.85);transition:opacity .2s,transform .2s;z-index:20;max-width:90vw;text-align:center;
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:720px){
+    .wrap{padding:26px 14px 44px}
+    .card-head{flex-wrap:wrap}
+    .cta{width:100%;margin:12px 0 0}
+    .cta .btn.primary{flex:1;justify-content:center}
+    .mirror .murl{display:none}
+    .mirror .mlabel{flex:1}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
 </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>下载 / Downloads</h1>
-    <p class="sub">这里提供我做的工具和项目的发布文件。</p>
-    <div class="note">
-      <b>提示：</b>部分镜像站点的默认域名按平台策略会把网页文件当作「下载」而非直接显示，
-      <b>属于正常现象</b>。下面的<b>下载按钮完全不受影响</b>，直接点即可开始下载。
-      <br>校园网等境内网络若按钮无响应，可改用
-      <a style="color:#f0c674" href="https://czh-blog-1474297707.cos-website.ap-guangzhou.myqcloud.com/downloads/uninstaller/Uninstaller-Setup.exe">境内直链（安装版）</a>。
-    </div>
-    <div class="card">
-      <div class="meta">
-        <b>原神祈愿模拟器 v1.0（桌面应用）</b>
-        <p>Windows 10/11 · x64 · 独立桌面窗口，免安装双击即用 · 约 152 MB</p>
+<div class="wrap">
+
+  <div class="top">
+    <div>
+      <div class="title-row">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>
+        </div>
+        <div>
+          <h1>下载管理器</h1>
+          <p class="sub">我的工具与项目发布文件 · 支持搜索、多镜像切换与 SHA-256 校验</p>
+        </div>
       </div>
-      <a class="dl" href="https://czh-0720-d9gtbkdgrd1225034-1474297707.tcloudbaseapp.com/downloads/wish/GenshinWishSimulator.exe" target="_blank" download>下载</a>
     </div>
-    <div class="card">
-      <div class="meta">
-        <b>卸载管理器 v0.1.0 正式版（安装版 · 推荐）</b>
-        <p>Windows 10/11 · x64 · 双击即装，自动建开始菜单与桌面快捷方式 · 约 65 MB</p>
-      </div>
-      <a class="dl" href="uninstaller/Uninstaller-Setup.exe" target="_blank" download>下载</a>
-    </div>
-    <div class="card">
-      <div class="meta">
-        <b>卸载管理器 v0.1.0 正式版（便携版）</b>
-        <p>Windows 10/11 · x64 · 免安装，解压即用 · 约 25 MB</p>
-      </div>
-      <a class="dl" href="uninstaller/uninstaller-portable.zip" target="_blank" download>下载</a>
-    </div>
-    <div class="card">
-      <div class="meta">
-        <b>Frostgrove Mod v0.0.1</b>
-        <p>Forge 1.20.1 · MC 模组 · 215 KB</p>
-      </div>
-      <a class="dl" href="frostgrove-0.0.1.jar" download>下载</a>
-    </div>
-    <div class="card">
-      <div class="meta">
-        <b>服务器配置包（server.zip）</b>
-        <p>原名「服务器.zip」· 约 50 MB</p>
-      </div>
-      <a class="dl" href="server.zip" download>下载</a>
-    </div>
-    <p id="cloud-stats" class="sub" style="font-size:12.5px;color:#7dd3fc;margin-top:20px"></p>
-    <a class="back" href="/blog/">← 返回博客首页</a>
+    <p class="stats" id="cloud-stats"></p>
   </div>
-  <script src="/cloud-config.js"></script>
-  <script src="/cloud-stats.js"></script>
-  <script>
-    (function () {
-      var names = {
-        'GenshinWishSimulator.exe': 'wish',
-        'Uninstaller-Setup.exe': 'setup',
-        'uninstaller-portable.zip': 'portable',
-        'frostgrove-0.0.1.jar': 'frostgrove',
-        'server.zip': 'server'
-      };
-      document.querySelectorAll('a.dl').forEach(function (a) {
-        a.addEventListener('click', function () {
-          var f = (a.getAttribute('href') || '').split('/').pop().split('?')[0];
-          if (window.CZHStats) window.CZHStats.download(names[f] || f.slice(0, 40));
+
+  <div class="notice">
+    <b>提示：</b>部分镜像站点的默认域名会把网页文件当作「下载」处理，<b>属于正常现象</b>，下载按钮不受影响。
+    校园网等境内网络若点按钮无响应，请点卡片上的「镜像与校验」改用 <b>境内直链 · CloudBase</b> 或 <b>广州 COS</b>。
+  </div>
+
+  <div class="toolbar">
+    <div class="search" id="searchBox">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="搜索名称、描述或标签，例如：原神 / 模组 / exe" aria-label="搜索下载项">
+      <button class="clear" id="clearBtn" type="button" aria-label="清空搜索">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="chips" id="chips" role="tablist" aria-label="按分类筛选"></div>
+  </div>
+
+  <div class="list" id="list"></div>
+  <div class="empty" id="empty"><b>没有匹配的项目</b>换个关键词，或点「全部」查看所有下载项。</div>
+
+  <div class="foot">
+    <span>最后更新：2027-01-02 · 校验方法：<code>certutil -hashfile 文件名 SHA256</code></span>
+    <span><a href="/blog/">← 返回博客首页</a></span>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4 6.2 20.5l1.1-6.5L2.6 9.4l6.5-.9z"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5 21 7v10l-9 4.5L3 17V7z"/><path d="M3 7l9 4.5L21 7M12 11.5V21.5"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-hdd" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h.01M11 15h.01M7 9h10"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+</svg>
+
+<script src="/cloud-config.js"></script>
+<script src="/cloud-stats.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var GH = 'https://cai-zhi-huang.github.io/';
+  var CB = 'https://czh-0720-d9gtbkdgrd1225034-1474297707.tcloudbaseapp.com/';
+  var GZ = 'https://czh-blog-1474297707.cos-website.ap-guangzhou.myqcloud.com/';
+  var HK = 'https://czh-blog-hk-1474297707.cos-website.ap-hongkong.myqcloud.com/';
+
+  var CATS = [
+    { id: 'all',    label: '全部' },
+    { id: 'app',    label: '应用' },
+    { id: 'game',   label: '游戏与模组' },
+    { id: 'server', label: '服务器' },
+    { id: 'online', label: '在线工具' }
+  ];
+
+  // 每个下载项：key 沿用云端统计的标识；mirrors 只写相对路径，渲染时拼上各镜像前缀
+  var ITEMS = [
+    {
+      key: 'wish',
+      cat: 'app',
+      icon: 'i-star',
+      tone: 'app',
+      name: '原神祈愿模拟器',
+      version: 'v1.1.0',
+      badges: [{ text: '新版', cls: 'new' }],
+      desc: '一比一还原原神卡池的祈愿模拟器：5 个原版卡池、全套立绘音效与抽卡演出，支持名单点名与祈愿记录。独立桌面窗口，免安装双击即用。',
+      platform: 'Windows 10/11 · x64',
+      size: '约 152 MB',
+      sizeNum: 158862685,
+      date: '2027-01-02',
+      sha256: '19d4f7c7f26aabdc90e5407f99eff85e830547fcd323b699227ed4117c24b27d',
+      file: 'GenshinWishSimulator.exe',
+      primary: { label: '下载 · 境内直链', base: CB, path: 'wish/GenshinWishSimulator.exe', tag: '推荐' },
+      // GitHub Pages 单文件上限 100MB，这个 152MB 的 exe 只放三个完整镜像
+      mirrors: [
+        { label: '境内直链 · CloudBase（校园网推荐）', base: CB, path: 'wish/GenshinWishSimulator.exe' },
+        { label: '广州 COS', base: GZ, path: 'wish/GenshinWishSimulator.exe' },
+        { label: '香港 COS', base: HK, path: 'wish/GenshinWishSimulator.exe' }
+      ],
+      notes: [
+        '补全中文：修复祈愿历史里显示「wish.banner.member」原始键名的问题，并翻译了 118 条残留英文文案（商店、设置、编辑器、备份等）。',
+        '标题与 PWA 名称统一为「原神祈愿模拟器」。',
+        '记住窗口位置、大小与最大化状态，下次打开恢复上次的布局。',
+        '新增快捷键：F11 全屏、F1 关于与快捷键说明、Ctrl + = / - / 0 缩放、Ctrl + R 重载、Ctrl + W 关闭。',
+        '新增右键菜单（输入框支持剪切 / 复制 / 粘贴 / 全选），截图导出时弹出保存对话框并在完成后发送系统通知。',
+        '单实例运行（重复启动会激活已有窗口），外链改用系统浏览器打开；切到后台时动画不再掉帧，抽卡音效不再被自动播放策略拦截。'
+      ]
+    },
+    {
+      key: 'setup',
+      cat: 'app',
+      icon: 'i-star',
+      tone: 'app',
+      name: '卸载管理器',
+      version: 'v0.1.0',
+      badges: [{ text: '正式版', cls: '' }, { text: '安装版 · 推荐', cls: 'rec' }],
+      desc: '自制的 Windows 卸载工具：扫描全系统已装软件，一键彻底卸载并清理残留文件与注册表，支持自动检查更新。',
+      platform: 'Windows 10/11 · x64',
+      size: '约 62 MB',
+      sizeNum: 65407701,
+      date: '2026-08-26',
+      sha256: 'f8523ebd528a492537a3f1b0ccc482db6799d27a3e53fba726d810c94a1daa43',
+      file: 'Uninstaller-Setup.exe',
+      primary: { label: '下载 · 本站直链', base: '', path: 'uninstaller/Uninstaller-Setup.exe', tag: '推荐' },
+      mirrors: [
+        { label: '当前站点（相对路径）', base: '', path: 'uninstaller/Uninstaller-Setup.exe' },
+        { label: '境内直链 · CloudBase', base: CB, path: 'uninstaller/Uninstaller-Setup.exe' },
+        { label: '广州 COS', base: GZ, path: 'uninstaller/Uninstaller-Setup.exe' },
+        { label: '香港 COS', base: HK, path: 'uninstaller/Uninstaller-Setup.exe' },
+        { label: 'GitHub Pages', base: GH, path: 'uninstaller/Uninstaller-Setup.exe' }
+      ],
+      notes: [
+        '双击安装，自动创建开始菜单与桌面快捷方式。',
+        '启动时读取 version.json 检查更新，有新版本会提示下载。'
+      ]
+    },
+    {
+      key: 'portable',
+      cat: 'app',
+      icon: 'i-star',
+      tone: 'app',
+      name: '卸载管理器',
+      version: 'v0.1.0',
+      badges: [{ text: '便携版', cls: '' }],
+      desc: '免安装，解压即用，适合放 U 盘随身带。功能与安装版一致。',
+      platform: 'Windows 10/11 · x64',
+      size: '约 23 MB',
+      sizeNum: 24515712,
+      date: '2026-08-26',
+      sha256: '10ef5373523888328b676cd414786e5b788b9b8ff3bc4f9f0722635af8424de7',
+      file: 'uninstaller-portable.zip',
+      primary: { label: '下载 · 本站直链', base: '', path: 'uninstaller/uninstaller-portable.zip', tag: '推荐' },
+      mirrors: [
+        { label: '当前站点（相对路径）', base: '', path: 'uninstaller/uninstaller-portable.zip' },
+        { label: '境内直链 · CloudBase', base: CB, path: 'uninstaller/uninstaller-portable.zip' },
+        { label: '广州 COS', base: GZ, path: 'uninstaller/uninstaller-portable.zip' },
+        { label: '香港 COS', base: HK, path: 'uninstaller/uninstaller-portable.zip' },
+        { label: 'GitHub Pages', base: GH, path: 'uninstaller/uninstaller-portable.zip' }
+      ],
+      notes: [
+        '下载后解压到任意目录，双击其中的 exe 即可运行。',
+        '不写注册表，删除整个文件夹即完成卸载。'
+      ]
+    },
+    {
+      key: 'frostgrove',
+      cat: 'game',
+      icon: 'i-cube',
+      tone: 'game',
+      name: 'Frostgrove Mod',
+      version: 'v0.0.1',
+      badges: [{ text: 'Forge 1.20.1', cls: '' }],
+      desc: '自制 MC 模组：7 位 Boss、28 只元素生物（7 元素 × 4），外加自定义矿石、食物与护甲，探索和战斗一条龙。',
+      platform: 'Minecraft 1.20.1 · Forge',
+      size: '215 KB',
+      sizeNum: 216279,
+      date: '2026-09-12',
+      sha256: 'f5d0e9a6b5c193efdcbddb81469c2d4bae20d017f284b5d6b93da84a4f5f6847',
+      file: 'frostgrove-0.0.1.jar',
+      primary: { label: '下载 · 本站直链', base: '', path: 'frostgrove-0.0.1.jar', tag: '推荐' },
+      mirrors: [
+        { label: '当前站点（相对路径）', base: '', path: 'frostgrove-0.0.1.jar' },
+        { label: '境内直链 · CloudBase', base: CB, path: 'frostgrove-0.0.1.jar' },
+        { label: '广州 COS', base: GZ, path: 'frostgrove-0.0.1.jar' },
+        { label: '香港 COS', base: HK, path: 'frostgrove-0.0.1.jar' },
+        { label: 'GitHub Pages', base: GH, path: 'frostgrove-0.0.1.jar' }
+      ],
+      notes: [
+        '放进整合包的 mods 文件夹即可，需要 Forge 1.20.1。',
+        '想联机玩可以搭配下面的「服务器配置包」。'
+      ]
+    },
+    {
+      key: 'server',
+      cat: 'server',
+      icon: 'i-server',
+      tone: 'server',
+      name: '服务器配置包',
+      version: 'server.zip',
+      badges: [],
+      desc: 'Frostgrove 服的服务端配置包，整合好 mods 与各项配置，解压即开，方便和朋友联机一起玩。',
+      platform: 'Forge 1.20.1 · 联机',
+      size: '约 50 MB',
+      sizeNum: 52572710,
+      date: '2026-09-12',
+      sha256: '5a61bd499556c705b238574e9a32c0b447c3db7add5ee7c4e9be81cb933234fa',
+      file: 'server.zip',
+      primary: { label: '下载 · 本站直链', base: '', path: 'server.zip', tag: '推荐' },
+      mirrors: [
+        { label: '当前站点（相对路径）', base: '', path: 'server.zip' },
+        { label: '境内直链 · CloudBase', base: CB, path: 'server.zip' },
+        { label: '广州 COS', base: GZ, path: 'server.zip' },
+        { label: '香港 COS', base: HK, path: 'server.zip' },
+        { label: 'GitHub Pages', base: GH, path: 'server.zip' }
+      ],
+      notes: [
+        '原名「服务器.zip」，解压后按里面的说明启动服务端。',
+        '客户端使用同版本的 Frostgrove Mod 即可加入。'
+      ]
+    },
+    {
+      key: 'pick',
+      cat: 'online',
+      icon: 'i-bolt',
+      tone: 'online',
+      name: '原神祈愿模拟器 · 在线版',
+      version: '免安装',
+      badges: [{ text: '在线', cls: '' }],
+      desc: '不想下载？直接在浏览器里体验：5 个原版卡池、抽卡演出与祈愿记录，和桌面版是同一套数据。',
+      platform: '浏览器 · 桌面 / 手机均可',
+      size: '在线',
+      date: '2027-01-02',
+      online: { label: '打开在线版', href: '/pick/' },
+      notes: [
+        '祈愿记录保存在浏览器本地（IndexedDB / localStorage），换设备不会同步。',
+        '想要独立窗口和更流畅的演出，推荐下载桌面版。'
+      ]
+    }
+  ];
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function svg(id, cls) {
+    return '<svg' + (cls ? ' class="' + cls + '"' : '') + ' aria-hidden="true"><use href="#' + id + '"></use></svg>';
+  }
+  function fullUrl(base, path) {
+    // base 为空时用相对路径（当前镜像站点的 downloads/ 目录）；否则拼上镜像前缀
+    return base ? base + 'downloads/' + path : './' + path;
+  }
+  function shortUrl(base, path) {
+    var u = fullUrl(base, path);
+    try { return new URL(u, location.href).href; } catch (e) { return u; }
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('直链已复制到剪贴板'); }, function () { fallbackCopy(text); });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('直链已复制到剪贴板'); } catch (e) { toast('复制失败，请手动选择链接'); }
+    document.body.removeChild(ta);
+  }
+
+  function track(key) {
+    try { if (window.CZHStats && key) window.CZHStats.download(key); } catch (e) {}
+  }
+
+  function render() {
+    var list = document.getElementById('list');
+    var html = '';
+    ITEMS.forEach(function (it, i) {
+      var isOnline = !!it.online;
+      var primaryHref = isOnline ? it.online.href : fullUrl(it.primary.base, it.primary.path);
+      var primaryLabel = isOnline ? it.online.label : it.primary.label;
+      var primaryTag = isOnline ? '' : ' download';
+      var badges = (it.badges || []).map(function (b) {
+        return '<span class="tag ' + esc(b.cls || '') + '">' + esc(b.text) + '</span>';
+      }).join('');
+
+      var meta = '';
+      if (it.platform) meta += '<span>' + svg('i-monitor') + esc(it.platform) + '</span>';
+      if (it.size) meta += '<span>' + svg('i-hdd') + esc(it.size) + '</span>';
+      if (it.date) meta += '<span>' + svg('i-calendar') + esc(it.date) + '</span>';
+
+      var panel = '';
+      if (!isOnline) {
+        var seen = {};
+        var allMirrors = [it.primary].concat(it.mirrors || []).filter(function (m) {
+          var sig = (m.base || '') + '|' + m.path;
+          if (seen[sig]) return false;
+          seen[sig] = 1;
+          return true;
         });
+        var mirrors = allMirrors.map(function (m) {
+          return '<a class="mirror" href="' + esc(fullUrl(m.base, m.path)) + '" download data-key="' + esc(it.key) + '" data-url="' + esc(shortUrl(m.base, m.path)) + '">' +
+            '<span class="dot"></span><span class="mlabel">' + esc(m.label) + '</span>' +
+            '<span class="murl">' + esc(shortUrl(m.base, m.path)) + '</span>' + svg('i-download') + '</a>';
+        }).join('');
+        var notes = (it.notes || []).length
+          ? '<h3>' + svg('i-clock') + ' 更新日志与说明</h3><ul class="notes">' + it.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>'
+          : '';
+        var hash = it.sha256
+          ? '<h3>' + svg('i-shield') + ' SHA-256 校验</h3>' +
+            '<div class="hash"><code>' + esc(it.sha256) + '</code>' +
+            '<button class="btn ghost" type="button" data-copy-sha="' + esc(it.sha256) + '">' + svg('i-copy') + '复制</button></div>' +
+            '<p class="hint">下载完成后可在命令行执行 <code>certutil -hashfile ' + esc(it.file) + ' SHA256</code>，结果应与上面一致。</p>'
+          : '';
+        var copyRow = '<button class="btn ghost" type="button" data-copy="' + esc(shortUrl(it.primary.base, it.primary.path)) + '">' + svg('i-copy') + '复制主下载直链</button>';
+        panel = '<div class="panel" id="panel-' + esc(it.key) + '">' +
+          '<h3>' + svg('i-layers') + ' 全部下载镜像</h3><div class="mirrors">' + mirrors + '</div>' +
+          notes + hash +
+          '<p class="hint" style="margin-top:12px">' + copyRow + '</p>' +
+          '</div>';
+      } else {
+        var notes2 = (it.notes || []).length
+          ? '<h3>' + svg('i-clock') + ' 说明</h3><ul class="notes">' + it.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>'
+          : '';
+        panel = '<div class="panel" id="panel-' + esc(it.key) + '">' + notes2 + '</div>';
+      }
+
+      html += '<article class="card" data-cat="' + esc(it.cat) + '" data-key="' + esc(it.key) + '"' +
+        ' data-search="' + esc([it.name, it.version, it.desc, it.platform, it.file, (it.notes || []).join(' ')].join(' ').toLowerCase()) + '"' +
+        ' style="animation-delay:' + (0.05 + i * 0.06).toFixed(2) + 's">' +
+        '<div class="card-head">' +
+          '<div class="ico ' + esc(it.tone) + '">' + svg(it.icon) + '</div>' +
+          '<div class="head-main">' +
+            '<div class="name-row"><span class="name">' + esc(it.name) + '</span>' +
+              (it.version ? '<span class="ver">' + esc(it.version) + '</span>' : '') + badges + '</div>' +
+            '<p class="desc">' + esc(it.desc) + '</p>' +
+            '<div class="meta">' + meta + '</div>' +
+          '</div>' +
+          '<div class="cta">' +
+            '<a class="btn primary" href="' + esc(primaryHref) + '"' + primaryTag + (isOnline ? ' target="_blank" rel="noopener"' : ' data-key="' + esc(it.key) + '"') + '>' +
+              svg(isOnline ? 'i-arrow' : 'i-download') + esc(primaryLabel) + '</a>' +
+            (!isOnline ? '<button class="btn ghost" type="button" data-toggle="' + esc(it.key) + '" aria-expanded="false" aria-controls="panel-' + esc(it.key) + '">' + svg('i-layers') + '镜像与校验</button>' : '') +
+          '</div>' +
+        '</div>' + panel +
+      '</article>';
+    });
+    list.innerHTML = html;
+    bind();
+  }
+
+  function bind() {
+    document.querySelectorAll('[data-toggle]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var panel = document.getElementById('panel-' + btn.getAttribute('data-toggle'));
+        if (!panel) return;
+        var open = panel.classList.toggle('open');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        btn.lastChild.textContent = open ? '收起' : '镜像与校验';
       });
-    })();
-  </script>
+    });
+    // 下载链接：统计 + 提示
+    document.querySelectorAll('a[data-key]').forEach(function (a) {
+      a.addEventListener('click', function () {
+        track(a.getAttribute('data-key'));
+        var online = a.closest('.card').getAttribute('data-cat') === 'online';
+        if (!online) toast('已开始下载 · 若几秒内没有反应，请改用「镜像与校验」里的其他镜像');
+      });
+    });
+    // 复制直链
+    document.querySelectorAll('[data-copy]').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        copyText(btn.getAttribute('data-copy'));
+      });
+    });
+    document.querySelectorAll('[data-copy-sha]').forEach(function (btn) {
+      btn.addEventListener('click', function () { copyText(btn.getAttribute('data-copy-sha')); });
+    });
+  }
+
+  function renderChips() {
+    var wrap = document.getElementById('chips');
+    var counts = { all: ITEMS.length };
+    ITEMS.forEach(function (it) { counts[it.cat] = (counts[it.cat] || 0) + 1; });
+    wrap.innerHTML = CATS.map(function (c) {
+      return '<button class="chip' + (c.id === 'all' ? ' on' : '') + '" type="button" role="tab" aria-selected="' +
+        (c.id === 'all' ? 'true' : 'false') + '" data-cat="' + c.id + '">' + esc(c.label) +
+        '<span class="n">' + (counts[c.id] || 0) + '</span></button>';
+    }).join('');
+    wrap.querySelectorAll('.chip').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        wrap.querySelectorAll('.chip').forEach(function (c) { c.classList.remove('on'); c.setAttribute('aria-selected', 'false'); });
+        chip.classList.add('on');
+        chip.setAttribute('aria-selected', 'true');
+        applyFilter();
+      });
+    });
+  }
+
+  function applyFilter() {
+    var q = (document.getElementById('q').value || '').trim().toLowerCase();
+    var onChip = document.querySelector('.chip.on');
+    var cat = onChip ? onChip.getAttribute('data-cat') : 'all';
+    var shown = 0;
+    document.querySelectorAll('.card').forEach(function (card) {
+      var okCat = cat === 'all' || card.getAttribute('data-cat') === cat;
+      var okQ = !q || card.getAttribute('data-search').indexOf(q) !== -1;
+      var show = okCat && okQ;
+      card.style.display = show ? '' : 'none';
+      if (show) shown += 1;
+    });
+    document.getElementById('empty').style.display = shown ? 'none' : 'block';
+  }
+
+  function init() {
+    renderChips();
+    render();
+    var q = document.getElementById('q');
+    var box = document.getElementById('searchBox');
+    q.addEventListener('input', function () {
+      box.classList.toggle('has-value', q.value.length > 0);
+      applyFilter();
+    });
+    document.getElementById('clearBtn').addEventListener('click', function () {
+      q.value = ''; box.classList.remove('has-value'); applyFilter(); q.focus();
+    });
+    q.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { q.value = ''; box.classList.remove('has-value'); applyFilter(); }
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
 </body>
 </html>
